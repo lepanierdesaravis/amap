@@ -60,7 +60,7 @@ Scénarios d'e-mail marketing avancés, tutoriels interactifs, vidéos pédagogi
 | Terme                       | Définition                                                                                                   |
 |-----------------------------|--------------------------------------------------------------------------------------------------------------|
 | Adhérent (amapien·ne)       | Personne à jour de sa cotisation annuelle                                                                    |
-| Producteur                  | Paysan ou paysanne partenaire. Il a un espace et des produits.                                               |
+| Producteur                  | Paysan ou paysanne partenaire. Il a un espace et des produits. Il est adhérent exonéré de cotisation.                                              |
 | Référent                    | Adhérent bénévole qui suit un ou plusieurs producteurs ou commandes groupées (le « super-utilisateur »)      |
 | Contrat (commande standard) | Engagement d'un adhérent auprès d'un producteur pour une saison : produits, quantités, fréquence, échéancier |
 | Offre de contrat            | Ce que propose un producteur pour une saison (période, produits, prix, fréquences et échéanciers possibles)  |
@@ -78,16 +78,16 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 | N°     | Fonction                                               | Visiteur | Adhérent    | Producteur             | Référent            | Admin      |
 |--------|--------------------------------------------------------|----------|-------------|------------------------|---------------------|------------|
-| ROL-01 | Voir la vitrine, les producteurs, le calendrier public | ✔        | ✔           | ✔                      | ✔                   | ✔          |
-| ROL-02 | Formulaire de contact, demande d'adhésion              | ✔        | ✔           | ✔                      | ✔                   | ✔          |
-| ROL-03 | Gérer son compte                                       |          | ✔           | ✔                      | ✔                   | ✔          |
+| ROL-01 | Voir la vitrine, les producteurs, le calendrier public | ✔        | ✔           | ✔                      | ✔                 | ✔          |
+| ROL-02 | Formulaire de contact, demande d'adhésion              | ✔        | ✔           | ✔                      | ✔                 | ✔          |
+| ROL-03 | Gérer son compte                                       |          | ✔           | ✔                      | ✔                  | ✔          |
 | ROL-04 | Souscrire des contrats, commander en commande groupée  |          | ✔           |                        | ✔                   | ✔          |
 | ROL-05 | Voir ses commandes, son calendrier, ses échéances      |          | ✔           |                        | ✔                   | ✔          |
 | ROL-06 | S'inscrire aux permanences                             |          | ✔           |                        | ✔                   | ✔          |
 | ROL-07 | Voir le pointage de ses propres paiements              |          | ✔ (lecture) |                        | ✔                   | ✔          |
 | ROL-08 | Voir les récapitulatifs de commandes qui le concernent |          |             | ✔ (les siennes)        | ✔ (ses producteurs) | ✔          |
 | ROL-09 | Pointer les paiements                                  |          |             | ✔ (les siens)          | ✔ (ses producteurs) | ✔          |
-| ROL-10 | Créer ou modifier une page producteur et ses produits  |          |             | (à décider : sa fiche) | ✔ (ses producteurs) | ✔ (tous)   |
+| ROL-10 | Créer ou modifier une page producteur et ses produits  |          |             | (à décider : sa fiche) | ✔ (Modification de ses producteurs)   | ✔ (tous)   |
 | ROL-11 | Créer ou gérer une commande groupée                    |          |             |                        | ✔ (les siennes)     | ✔ (toutes) |
 | ROL-12 | Inscrire un adhérent à une permanence                  |          |             |                        | ✔                   | ✔          |
 | ROL-13 | Gérer les distributions et valider leur clôture        |          |             |                        |                     | ✔          |
@@ -181,17 +181,19 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 ## 6. Espace référent (back-office)
 
-### 6.1 Ajouter ou modifier un producteur
+### 6.1 ~Ajouter ou ~ Modifier un producteur
 
-**REF-01** Le bouton « Ajouter un producteur » ouvre un formulaire :
+~**REF-01** Le bouton « Ajouter un producteur » ouvre un formulaire :
 
 -   nom de la ferme, nom des producteurs, commune et adresse, téléphone, e-mail, site web et réseaux sociaux, SIRET (pour le contrat) ;
 -   types de produits (cases à cocher), labels (Bio, Demeter, Nature & Progrès…) ;
 -   présentation (éditeur de texte simple), photos (glisser-déposer, recadrage automatique), documents PDF (gamme, tarifs, conseils) ;
 -   mode de participation : contrat, commandes groupées ou les deux ;
--   publication : brouillon ou publié.
+-   publication : brouillon ou publié.~
 
-**REF-02** À l'enregistrement, **la fiche publique est générée automatiquement** et le producteur apparaît dans la liste et dans le « magasin ». **REF-03** Si le producteur a une adresse e-mail, le référent peut l'inviter à créer son compte producteur.
+~**REF-02** À l'enregistrement, **la fiche publique est générée automatiquement** et le producteur apparaît dans la liste et dans le « magasin ». ~
+
+**REF-03** Si le producteur a une adresse e-mail, le référent peut l'inviter à créer son compte producteur.
 
 ### 6.2 Produits et offres de contrat (le « magasin » standard)
 
@@ -224,7 +226,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 ### 6.4 Suivi et pointage
 
 -   **REF-17** Liste des contrats et des commandes de ses producteurs, avec filtres et export Excel.
--   **REF-18** **Outil de pointage** : pour chaque adhérent et chaque échéance, cases « reçu » et « encaissé » (avec date et n° de chèque facultatif). L'adhérent voit le statut.
+-   **REF-18** **Outil de pointage** : pour chaque adhérent et chaque échéance, cases « reçu » et « encaissé » (avec date et n° de chèque facultatif). L'adhérent voit le statut. Le réfèrent et son producteur peuvent modifier le statut.
 -   **REF-19** Documents de distribution (§10) consultables et téléchargeables.
 
 ## 7. Espace producteur
