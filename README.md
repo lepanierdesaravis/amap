@@ -26,10 +26,10 @@ cp .env.example .env
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8080 | Site public et espace adhérent |
-| http://localhost:8080/gestion | Back-office (référents et administrateurs) |
+| http://localhost:8080/gestion | Back-office (référents, administrateurs, et espace des producteurs) |
 | http://localhost:8025 | Mailpit : les e-mails envoyés par le site (aucun envoi réel) |
 
-**Comptes de démonstration** (mot de passe `panier2027`). La page de connexion propose aussi une connexion en un clic, uniquement en local.
+**Comptes de démonstration** (mot de passe `panier2027`). La page de connexion propose aussi une connexion en un clic, en local et sur le site de recette (jamais en production ; `AMAP_DEMO_LOGINS=false` pour la couper).
 
 | Compte | Rôle |
 |---|---|
@@ -61,9 +61,9 @@ Les icônes des produits viennent de [game-icons.net](https://game-icons.net) (L
 | Fichier | Contenu |
 |---|---|
 | [docs/01-audit-et-plan-preliminaire.md](docs/01-audit-et-plan-preliminaire.md) | Audit du site Wix actuel (15/11/2026) |
-| [docs/02-cahier-des-charges.md](docs/02-cahier-des-charges.md) | Cahier des charges, exigences numérotées |
+| [docs/02-cahier-des-charges.md](docs/02-cahier-des-charges.md) | Cahier des charges, exigences numérotées ([PDF](docs/02-cahier-des-charges.pdf)) |
 | [docs/03-plan-de-developpement.md](docs/03-plan-de-developpement.md) | Phases, technologies, organisation GitHub, budget, prototype |
-| [docs/04-suivi-conformite.md](docs/04-suivi-conformite.md) | Suivi des exigences du CDC |
+| [docs/04-suivi-conformite.md](docs/04-suivi-conformite.md) | Suivi des exigences du CDC ([PDF](docs/04-suivi-conformite.pdf)) |
 | [docs/05-import-boutique.md](docs/05-import-boutique.md) | Produits repris de la boutique Wix, à vérifier avec l'association |
 | [docs/diagrammes/plan-du-site.pdf](docs/diagrammes/plan-du-site.pdf) | Plan du site par niveau d'accès (source HTML, export PNG et PDF) |
 | [docs/diagrammes/modele-de-donnees.svg](docs/diagrammes/modele-de-donnees.svg) | Modèle de données simplifié (source Graphviz `.dot`) |
@@ -73,6 +73,8 @@ Les icônes des produits viennent de [game-icons.net](https://game-icons.net) (L
 
 ## Regénérer les documents
 ```sh
+# Cahier des charges et suivi de conformité en PDF (pandoc + Chrome headless), à refaire après chaque modification
+python3 docs/export/export.py
 # Présentation et plan du site (Chrome headless)
 google-chrome --headless=new --no-pdf-header-footer --virtual-time-budget=8000 \
   --print-to-pdf=presentation/presentation-refonte.pdf presentation/presentation-refonte.html

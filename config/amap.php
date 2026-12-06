@@ -25,6 +25,10 @@ return [
         'interval_weeks' => 2,
     ],
 
+    // Connexion en un clic aux comptes de démonstration (@exemple.fr), sur le poste de développement
+    // et le site de recette. Jamais en production, quelle que soit cette valeur.
+    'demo_logins' => (bool) env('AMAP_DEMO_LOGINS', in_array(env('APP_ENV'), ['local', 'staging'], true)),
+
     'membership_fee_cents' => (int) env('AMAP_MEMBERSHIP_FEE_CENTS', 2000),
 
     'contact_email' => env('AMAP_CONTACT_EMAIL', 'contact@lepanierdesaravis.fr'),

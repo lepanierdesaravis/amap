@@ -8,6 +8,14 @@
     'espace.compte' => ['👤', 'Mon compte'],
 ])
 <div class="border-b border-brun/10 bg-white">
+    @if (auth()->user()->homeRoute() === 'producteur.index')
+        <div class="border-b border-miel/40 bg-miel-clair">
+            <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-sm">
+                <span class="text-doux">Vous êtes dans votre espace adhérent.</span>
+                <a href="{{ route('producteur.index') }}" class="btn-primary py-1.5 text-sm">🚜 Revenir à l'espace producteur</a>
+            </div>
+        </div>
+    @endif
     <div class="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 lg:flex-wrap lg:overflow-visible">
         @foreach ($items as $pattern => [$icon, $label])
             <a href="{{ route(str_replace('.*', '.index', $pattern)) }}"
@@ -18,10 +26,7 @@
             </a>
         @endforeach
         <div class="ml-auto flex shrink-0 items-center gap-1 pl-4">
-            @if (auth()->user()->isProducer())
-                <a href="{{ route('producteur.index') }}" class="rounded-lg px-3 py-2 text-sm font-bold text-miel no-underline hover:bg-miel-clair">🚜 Espace producteur</a>
-            @endif
-            @if (auth()->user()->canAccessPanel(filament()->getDefaultPanel()))
+            @if (auth()->user()->isAdmin() || auth()->user()->isReferent())
                 <a href="{{ url('/gestion') }}" class="rounded-lg px-3 py-2 text-sm font-bold text-ardoise no-underline hover:bg-ardoise-clair">🛠️ Gestion</a>
             @endif
             <form method="POST" action="{{ route('logout') }}">

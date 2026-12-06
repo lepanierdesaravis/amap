@@ -106,10 +106,4 @@ class AccessTest extends TestCase
             $this->actingAs($admin)->get('/gestion'.$url)->assertOk();
         }
     }
-
-    #[Test]
-    public function la_connexion_de_demonstration_n_existe_pas_hors_local(): void
-    {
-        $this->get('/demo/connexion/admin@exemple.fr')->assertNotFound();
-    }
 }

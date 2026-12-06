@@ -12,6 +12,11 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class AmapOverview extends StatsOverviewWidget
 {
+    public static function canView(): bool
+    {
+        return auth()->user()->isAdmin() || auth()->user()->isReferent();
+    }
+
     protected function getStats(): array
     {
         $user = auth()->user();

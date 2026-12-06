@@ -12,9 +12,9 @@
         </form>
         <p class="mt-6 text-center text-sm">Pas encore de compte ? <a href="{{ route('register') }}" class="font-bold text-vert">Créer mon compte</a></p>
 
-        @if (app()->isLocal())
+        @if (\App\Models\User::demoLoginsEnabled())
             <div class="mt-8 rounded-2xl bg-miel-clair p-4 text-sm ring-1 ring-miel/40">
-                <p class="font-bold">Prototype : comptes de démonstration</p>
+                <p class="font-bold">Site en développement : comptes de démonstration</p>
                 <p class="text-doux">Mot de passe pour tous : <code class="font-bold">panier2027</code></p>
                 <div class="mt-3 grid gap-2">
                     @foreach ([

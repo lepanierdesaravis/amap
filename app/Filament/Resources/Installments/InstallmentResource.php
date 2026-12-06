@@ -13,7 +13,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
-/** Outil de pointage des paiements (chèques et virements à l'ordre des producteurs). */
+/** Outil de pointage des paiements, commun au producteur et à son référent (chèques et virements à l'ordre des producteurs). */
 class InstallmentResource extends Resource
 {
     use FrenchLabels;
@@ -41,7 +41,12 @@ class InstallmentResource extends Resource
     {
         $query = parent::getEloquentQuery()->with(['user', 'producer', 'payable']);
 
-        return auth()->user()->isAdmin() ? $query : $query->whereHas('producer', fn ($q) => $q->where('referent_id', auth()->id()));
+        return auth()->user()->isAdmin() ? $query : $query->whereHas('producer', fn (Builder $q) => $q->managedOrOwnedBy(auth()->user()));
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return auth()->user()?->isOnlyProducer() ? null : static::$navigationGroup;
     }
 
     public static function canCreate(): bool

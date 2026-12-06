@@ -4,12 +4,15 @@ namespace Tests\Support;
 
 use App\Enums\DistributionStatus;
 use App\Enums\Frequency;
+use App\Enums\InstallmentStatus;
 use App\Enums\Participation;
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Contract;
 use App\Models\ContractOffer;
 use App\Models\Distribution;
 use App\Models\GroupPurchase;
+use App\Models\Installment;
 use App\Models\Producer;
 use App\Models\Product;
 use App\Models\User;
@@ -57,6 +60,22 @@ trait BuildsAmap
             'participation' => Participation::Both,
             'referent_id' => $referent?->id,
             'is_published' => true,
+        ]);
+    }
+
+    /** Une échéance à pointer, sans passer par une souscription. */
+    protected function installment(Producer $producer, User $member, PaymentMethod $method = PaymentMethod::Cheque, InstallmentStatus $status = InstallmentStatus::Expected): Installment
+    {
+        return Installment::create([
+            'user_id' => $member->id,
+            'producer_id' => $producer->id,
+            'payable_type' => Contract::class,
+            'payable_id' => 0,
+            'number' => 1,
+            'amount_cents' => 5000,
+            'due_on' => now()->addMonth()->startOfMonth(),
+            'payment_method' => $method,
+            'status' => $status,
         ]);
     }
 

@@ -54,20 +54,17 @@ Route::middleware('auth')->prefix('mon-espace')->name('espace.')->group(function
 Route::middleware(['auth', 'role:producteur'])->prefix('espace-producteur')->name('producteur.')->group(function () {
     Route::get('/', [ProducerSpaceController::class, 'index'])->name('index');
     Route::get('/distributions/{distribution}/recapitulatif', [ProducerSpaceController::class, 'summary'])->name('recapitulatif');
-    Route::get('/distributions/{distribution}/emargement', [ProducerSpaceController::class, 'signInSheets'])->name('emargement');
-    Route::post('/paiements/{installment}', [ProducerSpaceController::class, 'mark'])->name('pointage');
     Route::get('/contrats/{offer}/adherents.{format}', [ProducerSpaceController::class, 'subscribers'])->whereIn('format', ['csv', 'pdf'])->name('adherents');
 });
 
-// Prototype uniquement : connexion en un clic aux comptes de démonstration (jamais en production).
-if (app()->isLocal()) {
-    Route::get('/demo/connexion/{email}', function (string $email) {
-        abort_unless(str_ends_with($email, '@exemple.fr'), 404);
-        auth()->login(User::where('email', $email)->firstOrFail());
-        request()->session()->regenerate();
+// Développement et recette : connexion en un clic aux comptes de démonstration (jamais en production).
+Route::get('/demo/connexion/{email}', function (string $email) {
+    abort_unless(User::demoLoginsEnabled() && str_ends_with($email, '@exemple.fr'), 404);
+    $user = User::where('email', $email)->firstOrFail();
+    auth()->login($user);
+    request()->session()->regenerate();
 
-        $to = (string) request('vers');
+    $to = (string) request('vers');
 
-        return redirect(str_starts_with($to.'/', url('/').'/') ? $to : route('espace.index'));
-    })->name('demo.login');
-}
+    return redirect(str_starts_with($to.'/', url('/').'/') ? $to : route($user->homeRoute()));
+})->name('demo.login');

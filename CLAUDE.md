@@ -12,7 +12,7 @@ Chaque exigence du cahier des charges a un numéro (`ADH-07`, `REF-13`…), qui 
 ## Principes métier
 - **Simple pour les adhérents.** On ne leur explique pas les semaines paires et impaires : le calendrier se remplit tout seul quand ils choisissent une fréquence. Chaque écran adhérent doit rester utilisable sur téléphone, sans mode d'emploi.
 - **L'AMAP n'encaisse rien.** Les adhérents paient les producteurs par chèque ou virement. Le site gère seulement les échéances et leur pointage (attendu → reçu → encaissé). Seule la cotisation pourra passer par HelloAsso.
-- Un **référent** gère uniquement les producteurs qu'il a créés (`producers.referent_id`). Un **producteur** consulte son espace, mais ses modifications passent par son référent. L'**administrateur** a tous les droits (`Gate::before`).
+- Un **référent** gère uniquement les producteurs qu'il a créés (`producers.referent_id`). Un **producteur** a son espace dans le back-office (tableau de bord, pointage partagé avec son référent), mais ses modifications passent par son référent. Les virements ne sont pointés que par le producteur. L'**administrateur** a tous les droits (`Gate::before`).
 - Pas de modification d'un contrat après sa clôture, ni après le pointage d'un de ses paiements.
 - La table `deliveries` est la référence pour savoir qui reçoit quoi et à quelle distribution. Les contrats et les commandes groupées l'alimentent via `App\Services\OrderService`.
 - L'ouverture et la clôture des offres et des commandes groupées se calculent à partir des dates (`opens_at`, `closes_at`). Seules les annonces par e-mail passent par une tâche planifiée (`amap:annonces`, voir `routes/console.php`) ; les e-mails groupés passent par la file d'attente.
@@ -33,7 +33,7 @@ Chaque exigence du cahier des charges a un numéro (`ADH-07`, `REF-13`…), qui 
 ## Données de démonstration
 - `DemoSeeder` : vrais producteurs (`database/seeders/data/producers.json` et `database/seeders/media`), adhérents fictifs en `@exemple.fr`, mot de passe `panier2027`.
 - Les produits de `producers.json` viennent de la boutique Wix (relevé du 16/11/2026, `docs/05-import-boutique.md`). Un produit avec `"in_offer": false` reste dans la vitrine, hors des offres de contrat de la démo.
-- La route `/demo/connexion/{email}` n'existe qu'en environnement local.
+- La connexion en un clic `/demo/connexion/{email}` est active en local et sur la recette (`APP_ENV=staging`), réglable par `AMAP_DEMO_LOGINS` (`config/amap.php`), jamais en production.
 
 ## Ton
 Dans la documentation et les textes destinés à l'association, décrivez le site actuel de façon factuelle, sans terme péjoratif. Il a été fait par des bénévoles.

@@ -57,7 +57,30 @@ class User extends Authenticatable implements FilamentUser, HasName
     /** Le back-office est réservé aux référents et administrateurs. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->isAdmin() || $this->isReferent();
+        return $this->isAdmin() || $this->isReferent() || $this->hasProducerSpace();
+    }
+
+    /** Producteur avec une fiche rattachée : son espace est dans la gestion (tableau de bord, pointage). */
+    public function hasProducerSpace(): bool
+    {
+        return $this->isProducer() && $this->producer()->exists();
+    }
+
+    /** Producteur qui n'est ni référent ni administrateur : la gestion ne lui montre que son espace. */
+    public function isOnlyProducer(): bool
+    {
+        return $this->hasProducerSpace() && ! $this->isReferent() && ! $this->isAdmin();
+    }
+
+    /** Page d'arrivée après la connexion : le producteur commence par son espace producteur. */
+    public function homeRoute(): string
+    {
+        return $this->hasProducerSpace() ? 'producteur.index' : 'espace.index';
+    }
+
+    public static function demoLoginsEnabled(): bool
+    {
+        return config('amap.demo_logins') && ! app()->isProduction();
     }
 
     public function isAdmin(): bool

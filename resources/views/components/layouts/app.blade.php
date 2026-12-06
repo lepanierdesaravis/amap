@@ -35,9 +35,15 @@
 
             <div class="ml-auto flex items-center gap-2 lg:ml-2">
                 @auth
-                    <a href="{{ route('espace.index') }}" class="btn-vert py-2 text-sm">
-                        <span aria-hidden="true">👤</span> Mon espace
-                    </a>
+                    @if (auth()->user()->homeRoute() === 'producteur.index')
+                        <a href="{{ route('producteur.index') }}" class="btn-vert py-2 text-sm">
+                            <span aria-hidden="true">🚜</span> Espace producteur
+                        </a>
+                    @else
+                        <a href="{{ route('espace.index') }}" class="btn-vert py-2 text-sm">
+                            <span aria-hidden="true">👤</span> Mon espace
+                        </a>
+                    @endif
                 @else
                     <a href="{{ route('login') }}" class="btn-ghost py-2 text-sm">Se connecter</a>
                 @endauth

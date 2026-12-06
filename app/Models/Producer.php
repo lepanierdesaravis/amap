@@ -61,6 +61,12 @@ class Producer extends Model
         return 'slug';
     }
 
+    /** Producteurs dont l'utilisateur est le référent ou le producteur lui-même. */
+    public function scopeManagedOrOwnedBy(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $q) => $q->where('referent_id', $user->id)->orWhere('user_id', $user->id));
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true);

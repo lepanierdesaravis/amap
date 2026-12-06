@@ -15,7 +15,7 @@ La colonne **Ticket** reçoit le numéro du ticket GitHub (`#12`) quand quelqu'u
 
 ## Résumé
 
-Sur 139 exigences : **70 faites**, **43 partielles**, **21 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
+Sur 139 exigences : **74 faites**, **40 partielles**, **20 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
 
 Ce qui manque surtout :
 - **Les permanences** : inscription, équipes, échanges, rappels, planning (ADH-17 à ADH-21, DOC-07, MEL-07). C'est le plus gros bloc, prévu en phase 2.
@@ -25,7 +25,7 @@ Ce qui manque surtout :
 - **L'adhésion en ligne** avec HelloAsso (ADH-04, PUB-06).
 - **L'administration** : e-mails groupés, modération et journal, paramètres à l'écran (ADM-04, ADM-09, ADM-10).
 - **L'exploitation** : sauvegardes, déploiement automatique, licence (NF-06, NF-07, GIT-02).
-- **La relecture du 06/12/2026** : espace producteur dans le back-office et pointage commun avec le référent (PRO-03, PRO-06, REF-18), création des producteurs par l'administrateur (ADM-11, ROL-10), icônes des aliments courants (REF-20), producteurs exonérés de cotisation (ADH-04).
+- **La relecture du 06/12/2026** : création des producteurs par l'administrateur (ADM-11, ROL-10), icônes des aliments courants (REF-20), producteurs exonérés de cotisation (ADH-04).
 
 ## 3. Rôles et droits
 
@@ -39,7 +39,7 @@ Ce qui manque surtout :
 | ROL-06 | S'inscrire aux permanences | ❌ | Les permanences n'existent pas encore (ADH-17 à ADH-21) | |
 | ROL-07 | Voir le pointage de ses paiements | ✅ | `/mon-espace/paiements`, en lecture seule | |
 | ROL-08 | Récapitulatifs (producteur, référent) | ✅ | Espace producteur et back-office | |
-| ROL-09 | Pointer les paiements | 🟡 | Producteur : ses échéances seulement. Le référent peut encore pointer les virements (v1.3 : réservés au producteur) | |
+| ROL-09 | Pointer les paiements | ✅ | Producteur : ses échéances. Référent : celles de ses producteurs, sauf les virements (`InstallmentPolicy`). Tests `ProducerSpaceTest` | |
 | ROL-10 | Fiche producteur | 🟡 | Référent et admin. Le producteur passe par son référent (choix du 15/11/2026, voir Q-01). Le référent peut encore créer un producteur (v1.3 : l'administrateur seulement, ADM-11) | |
 | ROL-11 | Commandes groupées | ✅ | Référent : les siennes (`GroupPurchasePolicy`) | |
 | ROL-12 | Inscrire un adhérent à une permanence | ❌ | Dépend des permanences | |
@@ -126,7 +126,7 @@ Ce qui manque surtout :
 | REF-16 | Dupliquer une commande groupée | ✅ | | |
 | REF-24 | Commande liée à un engagement, répétée | ✅ | Action « Répéter à chaque distribution », mêmes horaires. Test `une_commande_se_repete…` | |
 | REF-17 | Listes, filtres, export Excel | 🟡 | Listes et filtres : oui. Export Excel : non | |
-| REF-18 | Outil de pointage | 🟡 | Reçu, encaissé, n° de chèque, pointage groupé, recherche et filtres. Pas encore commun avec le producteur ; virements pointables par le référent | |
+| REF-18 | Outil de pointage | ✅ | Commun au référent et au producteur (`/gestion/paiements`) : reçu, encaissé, n° de chèque, pointage groupé, recherche par adhérent, filtres et tri. Virements en lecture seule pour le référent | |
 | REF-19 | Documents de distribution | ✅ | Récapitulatif et émargement en PDF | |
 
 ## 7. Espace producteur
@@ -135,10 +135,10 @@ Ce qui manque surtout :
 |----|----------|------|-----------|--------|
 | PRO-01 | Calendrier et quantités à préparer | ✅ | Les 6 prochaines distributions | |
 | PRO-02 | Récapitulatif en ligne, PDF, Excel, e-mail | 🟡 | En ligne, PDF et e-mail : oui. Excel : non | |
-| PRO-03 | Pointage de ses paiements | 🟡 | Page à part dans l'espace producteur, sans filtres ; pas le même outil que le référent (REF-18) | |
+| PRO-03 | Pointage de ses paiements | ✅ | Même outil que le référent, limité à ses échéances ; il pointe aussi ses virements | |
 | PRO-04 | Modifier sa fiche (à décider) | ⏸ | Q-01 : pour l'instant, il passe par son référent | |
 | PRO-05 | Liste de ses adhérents engagés | ✅ | Si le référent l'autorise (REF-23) | |
-| PRO-06 | Espace producteur dans le back-office | ❌ | Espace producteur sur le site, à côté de l'espace adhérent ; feuilles d'émargement proposées | |
+| PRO-06 | Espace producteur dans le back-office | ✅ | Arrivée dans la gestion à la connexion : tableau de bord (distributions, quantités, récapitulatif PDF, adhérents engagés) et pointage. Rien d'autre de la gestion. Plus de feuilles d'émargement | |
 
 ## 8. Administration
 
@@ -207,7 +207,7 @@ Les annonces (MEL-04, MEL-11, MEL-12) et les rappels (MEL-05, MEL-07 à MEL-10) 
 | NF-04 | RGPD | 🟡 | Politique de confidentialité, consentement téléphone, aucun traceur. Suppression de son compte par l'adhérent : non | |
 | NF-05 | Sécurité | 🟡 | Mots de passe chiffrés, droits testés côté serveur, HTTPS sur la recette. Pas de journal des actions sensibles | |
 | NF-06 | Sauvegardes | ❌ | À mettre en place chez l'hébergeur | |
-| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 30 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
+| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 35 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
 | NF-08 | Portabilité | 🟡 | Nom, adresses, cotisation et sujets dans `config/amap.php`. Logo, couleurs et textes des pages restent propres à l'AMAP. Installation documentée pour le développement seulement | |
 | NF-09 | Performance | ✅ | Pages légères. Optimisation automatique des images à faire | |
 

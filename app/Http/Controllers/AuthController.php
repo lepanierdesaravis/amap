@@ -35,7 +35,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('espace.index'));
+        return redirect()->intended(route($request->user()->homeRoute()));
     }
 
     public function showRegister(): View
