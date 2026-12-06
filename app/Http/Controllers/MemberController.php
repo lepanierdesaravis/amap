@@ -58,16 +58,18 @@ class MemberController extends Controller
     public function calendar(Request $request, SeasonCalendar $calendar): View
     {
         $deliveries = $request->user()->deliveries()
-            ->with(['distribution', 'producer'])
+            ->with(['distribution', 'producer.products'])
             ->whereHas('distribution', fn ($q) => $q->whereDate('date', '>=', today()->subMonth()))
             ->get();
-
-        $distributions = Distribution::whereDate('date', '>=', today()->subMonth())->orderBy('date')->take(30)->get();
 
         // Vue d'ensemble : du mois en cours à la dernière livraison prévue (un an au plus).
         $from = today()->startOfMonth();
         $last = $deliveries->max(fn ($d) => $d->distribution->date);
         $to = $last ? min($last, today()->addMonths(11)->endOfMonth()) : today()->addMonths(2)->endOfMonth();
+
+        // La liste couvre au moins toutes les dates du calendrier : un clic sur une date y mène.
+        $distributions = Distribution::whereDate('date', '>=', today()->subMonth())->orderBy('date')->get()
+            ->filter(fn (Distribution $d, int $i) => $i < 30 || $d->date->lte($to))->values();
         $entries = SeasonCalendar::entriesFromDeliveries($deliveries, current: true);
 
         return view('member.calendar', [

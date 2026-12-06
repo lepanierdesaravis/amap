@@ -6,13 +6,17 @@ use App\Enums\Participation;
 use App\Enums\Role;
 use App\Models\Producer;
 use App\Models\User;
+use App\Support\Icons;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 /**
  * Fiche producteur. L'administrateur crée une fiche vierge et choisit le référent (ADM-11) ;
@@ -74,6 +78,20 @@ class ProducerForm
                         Select::make('participation')->label('Participation')->options(Participation::class)->default(Participation::Contract)->required(),
                         CheckboxList::make('product_types')->label('Types de produits')->options(config('amap.product_types'))->columns(2),
                         CheckboxList::make('labels')->label('Labels')->options(config('amap.labels')),
+                    ]),
+
+                Section::make('Icône dans le calendrier')
+                    ->description('Une pastille par producteur dans le calendrier des adhérents ; le détail des produits s\'affiche au survol. Sans choix, c\'est l\'icône du premier produit.')
+                    ->columnSpan(2)
+                    ->columns(3)
+                    ->schema([
+                        Select::make('icon_color')->label('Couleur')->options(Icons::colorOptions())->allowHtml()->placeholder('Par défaut')->live(),
+                        Select::make('icon')->label('Icône')->searchable()->allowHtml()->placeholder('Celle du premier produit')->live()
+                            ->options(Icons::groupedOptions())
+                            ->extraAttributes(fn (Get $get) => ['style' => Icons::cssVariables($get('icon_color'))]),
+                        Placeholder::make('apercu_icone')->label('Aperçu')
+                            ->content(fn (Get $get, ?Producer $record) => new HtmlString(Icons::badge(
+                                ...($get('icon') ? [$get('icon'), $get('icon_color')] : ($record?->calendarIcon() ?? [null, null])), size: '2.5rem'))),
                     ]),
 
                 Section::make('Photos et documents')

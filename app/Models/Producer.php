@@ -17,7 +17,7 @@ class Producer extends Model
         'name', 'slug', 'farmer_names', 'address', 'city', 'phone', 'email', 'website',
         'social_links', 'tagline', 'description', 'cover_photo', 'photos', 'documents',
         'product_types', 'labels', 'participation', 'cheque_payee', 'iban', 'siret',
-        'user_id', 'is_published',
+        'user_id', 'is_published', 'icon', 'icon_color',
     ];
 
     protected function casts(): array
@@ -119,6 +119,22 @@ class Producer extends Model
     public function installments(): HasMany
     {
         return $this->hasMany(Installment::class);
+    }
+
+    /**
+     * Pastille du producteur dans le calendrier : celle choisie sur sa fiche, sinon celle de son premier produit.
+     *
+     * @return array{0: ?string, 1: ?string} icône, couleur
+     */
+    public function calendarIcon(): array
+    {
+        if ($this->icon) {
+            return [$this->icon, $this->icon_color];
+        }
+
+        $product = $this->products->first(fn (Product $p) => $p->icon !== null) ?? $this->products->first();
+
+        return [$product?->icon, $product?->icon_color];
     }
 
     public function coverUrl(): ?string

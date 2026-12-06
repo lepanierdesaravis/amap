@@ -93,8 +93,8 @@ Ce qui manque surtout :
 | ADH-21 | Inscription par un référent | ❌ | | |
 | ADH-22 | Mes paiements | ✅ | Attendu, reçu, encaissé | |
 | ADH-23 | Échanges entre adhérents | 🟡 | `/mon-espace/echanges` : à tous (3 par jour au plus), au référent d'un producteur, au bureau. Désinscription dans « Mon compte ». Pas encore d'écran de modération dans le back-office. Tests `FeedbackFeaturesTest` | |
-| ADH-24 | Calendrier de souscription avec les autres commandes | ✅ | Icônes du contrat en grand, autres en petit, infobulle au survol ou au toucher | |
-| ADH-25 | Vue d'ensemble dans « Mon calendrier » | ✅ | Un mois à la fois avec des flèches (ouvre sur le premier mois avec une livraison), bouton « Agrandir » : fenêtre avec tous les mois, jusqu'à la dernière livraison (un an au plus). Liste date par date en dessous | |
+| ADH-24 | Calendrier de souscription avec les autres commandes | ✅ | Une pastille par producteur (icône choisie sur sa fiche, sinon celle de son premier produit), avec le nombre d'articles ; le contrat en cours en grand, les autres en petit. Colonnes larges pour les jours de distribution, étroites pour les autres. Infobulle regroupée par producteur, affichée par-dessus la page (plus coupée par le cadre). Test `les_articles_d_une_date_sont_regroupes_par_producteur` (#7) | |
+| ADH-25 | Vue d'ensemble dans « Mon calendrier » | ✅ | Un mois à la fois avec des flèches (ouvre sur le premier mois avec une livraison), bouton « Agrandir » : fenêtre avec tous les mois, jusqu'à la dernière livraison (un an au plus). Liste date par date en dessous : un clic sur une date du calendrier y mène | |
 | ADH-26 | Commande liée à un engagement | ✅ | Engagés : déduit, solde estimé affiché. Non engagés : réglé sur place. Test `une_commande_liee_a_un_engagement…` | |
 
 ## 6. Espace référent
@@ -207,7 +207,7 @@ Les annonces (MEL-04, MEL-11, MEL-12) et les rappels (MEL-05, MEL-07 à MEL-10) 
 | NF-04 | RGPD | 🟡 | Politique de confidentialité, consentement téléphone, aucun traceur. Suppression de son compte par l'adhérent : non | |
 | NF-05 | Sécurité | 🟡 | Mots de passe chiffrés, droits testés côté serveur, HTTPS sur la recette. Pas de journal des actions sensibles | |
 | NF-06 | Sauvegardes | ❌ | À mettre en place chez l'hébergeur | |
-| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 39 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
+| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 40 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
 | NF-08 | Portabilité | 🟡 | Nom, adresses, cotisation et sujets dans `config/amap.php`. Logo, couleurs et textes des pages restent propres à l'AMAP. Installation documentée pour le développement seulement | |
 | NF-09 | Performance | ✅ | Pages légères. Optimisation automatique des images à faire | |
 

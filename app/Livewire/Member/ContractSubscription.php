@@ -138,7 +138,7 @@ class ContractSubscription extends Component
         $contract = auth()->user()->contracts()->where('contract_offer_id', $this->offer->id)->first();
         $currentLines = $contract ? $contract->lines()->pluck('id') : collect();
 
-        $deliveries = auth()->user()->deliveries()->with('producer')
+        $deliveries = auth()->user()->deliveries()->with('producer.products')
             ->whereIn('distribution_id', $this->distributions->pluck('id'))
             ->whereNot(fn ($q) => $q->where('source_type', (new ContractLine)->getMorphClass())->whereIn('source_id', $currentLines))
             ->get();
@@ -156,7 +156,7 @@ class ContractSubscription extends Component
             foreach ($this->selectedDates[$product->id] as $id) {
                 $entries[$id] ??= [];
                 array_unshift($entries[$id], SeasonCalendar::entry(
-                    $product->icon, $product->icon_color, ($product->is_amount ? '' : $quantity.' × ').$product->name, $this->offer->producer->name, current: true,
+                    $product->icon, $product->icon_color, ($product->is_amount ? '' : $quantity.' × ').$product->name, $this->offer->producer, current: true,
                 ));
             }
         }

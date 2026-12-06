@@ -171,8 +171,8 @@
                 <section class="card" aria-labelledby="titre-calendrier">
                     <h2 id="titre-calendrier" class="text-xl font-bold">2. Mon calendrier</h2>
                     <p class="mt-1 text-sm text-doux">Vos livraisons apparaissent ici au fur et à mesure.</p>
-                    <x-calendrier-saison :months="$this->months" :legend="$this->legend" compact class="mt-4 max-h-[30rem] overflow-y-auto pr-1 pb-24" />
-                    <p class="mt-3 text-xs text-doux">Les grandes icônes sont ce contrat ; les petites, ce que vous avez déjà commandé ailleurs. Survolez ou touchez une date pour le détail.</p>
+                    <x-calendrier-saison :months="$this->months" :legend="$this->legend" compact class="mt-4 max-h-[30rem] overflow-y-auto pr-1" />
+                    <p class="mt-3 text-xs text-doux">Une pastille par producteur : les grandes pour ce contrat, les petites pour vos autres commandes. Le chiffre donne le nombre d'articles. Survolez ou touchez une date pour le détail.</p>
                 </section>
 
                 <section class="card" aria-labelledby="titre-panier">
