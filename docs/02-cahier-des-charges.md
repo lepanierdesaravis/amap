@@ -191,9 +191,9 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 -   types de produits (cases à cocher), labels (Bio, Demeter, Nature & Progrès…) ;
 -   présentation (éditeur de texte simple), photos (glisser-déposer, recadrage automatique), documents PDF (gamme, tarifs, conseils) ;
 -   mode de participation : contrat, commandes groupées ou les deux ;
--   publication : brouillon ou publié.
+-   publication : la fiche reste en brouillon, invisible sur le site, jusqu'à ce que le référent clique sur « Publier » ; il peut aussi la retirer du site.
 
-**REF-02** À l'enregistrement, **la fiche publique est générée automatiquement** et le producteur apparaît dans la liste et dans le « magasin ». **REF-03** Si le producteur a une adresse e-mail, le référent peut l'inviter à créer son compte producteur.
+**REF-02** À la publication, **la fiche publique est générée automatiquement** et le producteur apparaît dans la liste et dans le « magasin ». **REF-03** Si le producteur a une adresse e-mail, le référent peut l'inviter à créer son compte producteur.
 
 ### 6.2 Produits et offres de contrat (le « magasin » standard)
 
@@ -250,7 +250,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 -   **ADM-08** Adhésions : liste, pointage des cotisations, export.
 -   **ADM-09** Paramètres : nom de l'AMAP, logo, couleurs, adresses, montant de la cotisation, adresses e-mail de destination (pour la réutilisation par d'autres AMAP).
 -   **ADM-10** E-mails groupés : lettre d'information et annonces, envoyées à tous les adhérents ou à un groupe (par exemple « adhérents ayant un contrat avec X »), avec désinscription possible.
--   **ADM-11** **Création des producteurs** par l'administrateur (formulaire de REF-01), puis attribution à un référent (ADM-03). Le référent ne crée pas de producteur.
+-   **ADM-11** **Création des producteurs** par l'administrateur : une fiche vierge (nom, participation), en brouillon, attribuée à un référent depuis la fiche producteur ou depuis la fiche du membre (« Adhérents et rôles »). Le référent la complète (REF-01) puis la publie. Le référent ne crée pas de producteur.
 
 ## 9. Règles de gestion des distributions
 
@@ -331,7 +331,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 Le responsable fonctionnel les tranche avec l'association. La réponse est alors reportée dans l'exigence concernée, et le point est marqué « tranché le … ».
 
 -   **Q-01** Le producteur modifie-t-il lui-même sa fiche et ses produits, ou passe-t-il toujours par son référent ? (ROL-10, PRO-04)
--   **Q-02** Plusieurs référents peuvent-ils gérer un même producteur ? (ROL-17)
+-   **Q-02** ~~Plusieurs référents peuvent-ils gérer un même producteur ?~~ Tranché le 06/12/2026 : oui, c'est possible et visible dans la liste des producteurs de l'administrateur, mais en général il n'en attribue qu'un. (ROL-17, ADM-11)
 -   **Q-03** ~~Que recouvrent les produits « Engagement de 50 € / 100 € / 1000 € pour l'année » de la boutique actuelle : un crédit à utiliser, ou un contrat au montant ?~~ Tranché le 16/11/2026 : les deux. Un montant peut se proposer comme un produit (REF-22), et servir de crédit pour des commandes liées (ADH-26, REF-24).
 -   **Q-04** Les contrats ont-ils tous les mêmes fréquences (toutes / 1 sur 2), ou faut-il des choix de dates libres ? (ADH-07)
 -   **Q-05** Après la clôture des souscriptions, l'adhérent peut-il encore modifier son contrat ? (ADH-10)

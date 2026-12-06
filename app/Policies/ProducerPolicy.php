@@ -5,7 +5,11 @@ namespace App\Policies;
 use App\Models\Producer;
 use App\Models\User;
 
-/** Un référent gère uniquement les producteurs qu'il a créés (décision du 15/11/2026). */
+/**
+ * ADM-11 : l'administrateur crée les producteurs et les attribue à un ou plusieurs référents.
+ * Seuls ces référents gèrent la fiche et la publient (ROL-10, ROL-17). L'administrateur a tous
+ * les droits (Gate::before). Le producteur ne modifie pas sa fiche (Q-01).
+ */
 class ProducerPolicy
 {
     public function viewAny(User $user): bool
@@ -15,21 +19,26 @@ class ProducerPolicy
 
     public function view(User $user, Producer $producer): bool
     {
-        return $producer->referent_id === $user->id;
+        return $producer->isManagedBy($user);
     }
 
     public function create(User $user): bool
     {
-        return $user->isReferent();
+        return false;
     }
 
     public function update(User $user, Producer $producer): bool
     {
-        return $producer->referent_id === $user->id;
+        return $producer->isManagedBy($user);
+    }
+
+    public function publish(User $user, Producer $producer): bool
+    {
+        return $producer->isManagedBy($user);
     }
 
     public function delete(User $user, Producer $producer): bool
     {
-        return $producer->referent_id === $user->id;
+        return false;
     }
 }

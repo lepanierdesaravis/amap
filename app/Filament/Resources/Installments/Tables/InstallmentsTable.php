@@ -27,7 +27,7 @@ class InstallmentsTable
                 TextColumn::make('user.last_name')->label('Adhérent')->sortable()->searchable(['first_name', 'last_name'])
                     ->formatStateUsing(fn (Installment $i) => $i->user->sort_name),
                 TextColumn::make('producer.name')->label('Producteur')->sortable()->wrap()
-                    ->visible(fn () => ! auth()->user()->isOnlyProducer()),
+                    ->visible(fn () => ! auth()->user()->isOnlyProducer())->visibleFrom('xl'),
                 TextColumn::make('amount_cents')->label('Montant')->money('EUR', divideBy: 100, locale: 'fr')->sortable()->weight('bold')
                     ->description(fn (Installment $i) => match (true) {
                         filled($i->cheque_number) => $i->payment_method->getLabel().' n° '.$i->cheque_number,
@@ -35,7 +35,7 @@ class InstallmentsTable
                         default => $i->payment_method->getLabel(),
                     }),
                 TextColumn::make('due_on')->label('Encaissement')->date('F Y')->sortable()
-                    ->description(fn (Installment $i) => $i->payable instanceof Contract ? "contrat, règlement {$i->number}/{$i->payable->installments}" : 'commande groupée'),
+                    ->description(fn (Installment $i) => $i->payable instanceof Contract ? "contrat, {$i->number}/{$i->payable->installments}" : 'commande groupée'),
                 TextColumn::make('status')->label('État')->badge()
                     ->description(fn (Installment $i) => $i->marked_at ? $i->marked_at->translatedFormat('j M').' par '.$i->markedBy?->first_name : null),
             ])
@@ -50,7 +50,7 @@ class InstallmentsTable
             ->filtersFormColumns(3)
             ->deferFilters(false)
             ->recordActions([
-                Action::make('recu')->label('Reçu')->icon('heroicon-o-inbox-arrow-down')->color('warning')->button()
+                Action::make('recu')->label('Reçu')->icon('heroicon-o-inbox-arrow-down')->color('warning')->button()->labeledFrom('xl')->tooltip('Reçu')
                     ->visible(fn (Installment $i) => $i->status === InstallmentStatus::Expected && self::canMark($i))
                     ->schema([TextInput::make('cheque_number')->label('N° de chèque (facultatif)')])
                     ->modalWidth('sm')
@@ -58,7 +58,7 @@ class InstallmentsTable
                         $record->cheque_number = $data['cheque_number'] ?: $record->cheque_number;
                         $record->mark(InstallmentStatus::Received, auth()->user());
                     }),
-                Action::make('encaisse')->label('Encaissé')->icon('heroicon-o-banknotes')->color('success')->button()
+                Action::make('encaisse')->label('Encaissé')->icon('heroicon-o-banknotes')->color('success')->button()->labeledFrom('xl')->tooltip('Encaissé')
                     ->visible(fn (Installment $i) => $i->status !== InstallmentStatus::Cashed && self::canMark($i))
                     ->action(fn (Installment $record) => $record->mark(InstallmentStatus::Cashed, auth()->user())),
                 Action::make('annuler')->label('Remettre en attente')->icon('heroicon-o-arrow-uturn-left')->color('gray')->iconButton()

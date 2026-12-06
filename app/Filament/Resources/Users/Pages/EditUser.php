@@ -16,4 +16,12 @@ class EditUser extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    /** Attribuer un producteur depuis la fiche du membre en fait un référent (ADM-11). */
+    protected function afterSave(): void
+    {
+        if ($this->getRecord()->managedProducers()->exists()) {
+            $this->getRecord()->grantReferentRole();
+        }
+    }
 }

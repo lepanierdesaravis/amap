@@ -30,7 +30,7 @@ final class Fields
     {
         return Select::make('producer_id')
             ->label('Producteur')
-            ->relationship('producer', 'name', fn (Builder $query) => self::scopeToReferent($query))
+            ->relationship('producer', 'name', fn (Builder $query) => self::scopeProducers($query))
             ->searchable()
             ->preload()
             ->required();
@@ -45,11 +45,23 @@ final class Fields
             ->required();
     }
 
-    /** @param  Builder<Producer>  $query */
+    /** Commandes groupées : toutes pour l'administrateur, celles du référent sinon. */
     public static function scopeToReferent(Builder $query, string $column = 'referent_id'): Builder
     {
         $user = auth()->user();
 
         return $user?->isAdmin() ? $query : $query->where($column, $user?->id);
+    }
+
+    /**
+     * Producteurs : tous pour l'administrateur, ceux qui lui sont attribués pour un référent (ROL-17).
+     *
+     * @param  Builder<Producer>  $query
+     */
+    public static function scopeProducers(Builder $query): Builder
+    {
+        $user = auth()->user();
+
+        return $user?->isAdmin() ? $query : $query->managedBy($user);
     }
 }

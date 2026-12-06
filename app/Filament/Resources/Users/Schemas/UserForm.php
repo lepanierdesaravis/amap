@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Filament\Support\Fields;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
@@ -44,6 +45,10 @@ class UserForm
                         CheckboxList::make('roles')->label('')
                             ->relationship('roles', 'name')
                             ->getOptionLabelFromRecordUsing(fn (RoleModel $role) => Role::from($role->name)->getLabel()),
+                        Select::make('managedProducers')->label('Producteurs suivis')
+                            ->helperText('Producteurs dont la personne est référente. En général un seul référent par producteur.')
+                            ->relationship('managedProducers', 'name')
+                            ->multiple()->searchable()->preload(),
                     ]),
                 Section::make('Adhésions')
                     ->columnSpanFull()
@@ -52,13 +57,13 @@ class UserForm
                             ->relationship()
                             ->table([
                                 Repeater\TableColumn::make('Année'),
-                                Repeater\TableColumn::make('Montant (centimes)'),
+                                Repeater\TableColumn::make('Montant'),
                                 Repeater\TableColumn::make('Mode'),
                                 Repeater\TableColumn::make('Payée le'),
                             ])
                             ->schema([
                                 TextInput::make('year')->numeric()->default(now()->year + 1)->required(),
-                                TextInput::make('amount_cents')->numeric()->default(config('amap.membership_fee_cents'))->required(),
+                                Fields::money('amount_cents', 'Montant')->default(number_format(config('amap.membership_fee_cents') / 100, 2, ',', '')),
                                 Select::make('payment_method')->options(PaymentMethod::class)->default(PaymentMethod::Cheque)->required(),
                                 DateTimePicker::make('paid_at')->seconds(false),
                             ])

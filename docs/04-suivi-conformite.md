@@ -15,7 +15,7 @@ La colonne **Ticket** reçoit le numéro du ticket GitHub (`#12`) quand quelqu'u
 
 ## Résumé
 
-Sur 139 exigences : **74 faites**, **40 partielles**, **20 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
+Sur 139 exigences : **77 faites**, **37 partielles**, **20 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
 
 Ce qui manque surtout :
 - **Les permanences** : inscription, équipes, échanges, rappels, planning (ADH-17 à ADH-21, DOC-07, MEL-07). C'est le plus gros bloc, prévu en phase 2.
@@ -25,7 +25,7 @@ Ce qui manque surtout :
 - **L'adhésion en ligne** avec HelloAsso (ADH-04, PUB-06).
 - **L'administration** : e-mails groupés, modération et journal, paramètres à l'écran (ADM-04, ADM-09, ADM-10).
 - **L'exploitation** : sauvegardes, déploiement automatique, licence (NF-06, NF-07, GIT-02).
-- **La relecture du 06/12/2026** : création des producteurs par l'administrateur (ADM-11, ROL-10), icônes des aliments courants (REF-20), producteurs exonérés de cotisation (ADH-04).
+- **La relecture du 06/12/2026** : icônes des aliments courants (REF-20), producteurs exonérés de cotisation (ADH-04).
 
 ## 3. Rôles et droits
 
@@ -40,14 +40,14 @@ Ce qui manque surtout :
 | ROL-07 | Voir le pointage de ses paiements | ✅ | `/mon-espace/paiements`, en lecture seule | |
 | ROL-08 | Récapitulatifs (producteur, référent) | ✅ | Espace producteur et back-office | |
 | ROL-09 | Pointer les paiements | ✅ | Producteur : ses échéances. Référent : celles de ses producteurs, sauf les virements (`InstallmentPolicy`). Tests `ProducerSpaceTest` | |
-| ROL-10 | Fiche producteur | 🟡 | Référent et admin. Le producteur passe par son référent (choix du 15/11/2026, voir Q-01). Le référent peut encore créer un producteur (v1.3 : l'administrateur seulement, ADM-11) | |
+| ROL-10 | Fiche producteur | ✅ | Création par l'administrateur seul ; modification par les référents attribués et l'administrateur. Le producteur passe par son référent (Q-01). Tests `ProducerManagementTest` | |
 | ROL-11 | Commandes groupées | ✅ | Référent : les siennes (`GroupPurchasePolicy`) | |
 | ROL-12 | Inscrire un adhérent à une permanence | ❌ | Dépend des permanences | |
 | ROL-13 | Gérer les distributions et leur clôture | ✅ | Le référent consulte, seul l'admin modifie (`DistributionPolicy`) | |
 | ROL-14 | Modifier les pages d'information | ✅ | Back-office « Pages », admin seulement | |
 | ROL-15 | Comptes, rôles, modération, paramètres | 🟡 | Comptes et rôles : oui. Modération et paramètres : voir ADM-04 et ADM-09 | |
 | ROL-16 | E-mails groupés | ❌ | Voir ADM-10 et Q-07 | |
-| ROL-17 | Référent des producteurs qui lui sont attribués | 🟡 | Le référent ne voit que ses producteurs. Le créateur devient référent ; pas de réattribution, un seul référent par producteur (Q-02) | |
+| ROL-17 | Référent des producteurs qui lui sont attribués | ✅ | Table `producer_referent` : le référent ne voit et ne modifie que ses producteurs (fiche, produits, offres, pointage). Plusieurs référents possibles, signalés dans la liste de l'administrateur (Q-02) | |
 
 ## 4. Partie publique
 
@@ -101,7 +101,7 @@ Ce qui manque surtout :
 
 | N° | Exigence | État | Remarques | Ticket |
 |----|----------|------|-----------|--------|
-| REF-01 | Formulaire producteur | ✅ | Tous les champs, éditeur de photo intégré | |
+| REF-01 | Formulaire producteur | ✅ | Tous les champs, éditeur de photo intégré. Fiche en brouillon jusqu'au bouton « Publier » ; « Aperçu » en attendant | |
 | REF-02 | Fiche publique générée | ✅ | | |
 | REF-03 | Inviter le producteur à créer son compte | 🟡 | On rattache un compte existant. Pas d'e-mail d'invitation | |
 | REF-04 | Produits, duplication | ✅ | | |
@@ -146,15 +146,15 @@ Ce qui manque surtout :
 |----|----------|------|-----------|--------|
 | ADM-01 | Accès complet | ✅ | Test `l_administrateur_a_tous_les_droits` | |
 | ADM-02 | Pages : création, emplacement, blocs | 🟡 | Éditeur de texte riche sur les pages existantes. Pas de création de page, pas de choix de l'emplacement, pas d'images ni de blocs | |
-| ADM-03 | Comptes, rôles, référents, désactivation | 🟡 | Création et rôles : oui. Ni réattribution d'un référent, ni désactivation | |
+| ADM-03 | Comptes, rôles, référents, désactivation | 🟡 | Création, rôles et attribution des producteurs (fiche du membre ou fiche producteur, le rôle « Référent » est donné automatiquement). Pas de désactivation | |
 | ADM-04 | Modération et journal des modifications | ❌ | | |
 | ADM-05 | Calendrier annuel des distributions | ✅ | Bouton « Générer le calendrier », puis ajustements | |
 | ADM-06 | Clôture et envoi des récapitulatifs | ✅ | Action « Clôturer et envoyer les récapitulatifs » | |
 | ADM-07 | Vue d'ensemble des « magasins » | ✅ | Deux listes (offres, commandes groupées) avec leur état | |
-| ADM-08 | Adhésions : liste, pointage, export | 🟡 | Liste et pointage dans la fiche du compte, montant saisi en centimes (à passer en euros). Pas d'export | |
+| ADM-08 | Adhésions : liste, pointage, export | 🟡 | Liste et pointage dans la fiche du compte, montant en euros. Pas d'export | |
 | ADM-09 | Paramètres de l'AMAP | 🟡 | Dans `config/amap.php` (modifiable par un développeur), pas à l'écran. Logo et couleurs sont dans le thème | |
 | ADM-10 | E-mails groupés | ❌ | Q-07 | |
-| ADM-11 | Création des producteurs par l'administrateur | 🟡 | L'administrateur peut créer un producteur, mais le référent aussi | |
+| ADM-11 | Création des producteurs par l'administrateur | ✅ | Fiche vierge (nom, participation, référent), en brouillon. Filtres « Référent » et « Sans référent ou plusieurs référents » | |
 
 ## 9. Distributions
 
@@ -207,7 +207,7 @@ Les annonces (MEL-04, MEL-11, MEL-12) et les rappels (MEL-05, MEL-07 à MEL-10) 
 | NF-04 | RGPD | 🟡 | Politique de confidentialité, consentement téléphone, aucun traceur. Suppression de son compte par l'adhérent : non | |
 | NF-05 | Sécurité | 🟡 | Mots de passe chiffrés, droits testés côté serveur, HTTPS sur la recette. Pas de journal des actions sensibles | |
 | NF-06 | Sauvegardes | ❌ | À mettre en place chez l'hébergeur | |
-| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 35 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
+| NF-07 | Tests, environnement de test, déploiement automatisé | 🟡 | 39 tests automatiques, site de recette. Déploiement manuel, pas d'intégration continue | |
 | NF-08 | Portabilité | 🟡 | Nom, adresses, cotisation et sujets dans `config/amap.php`. Logo, couleurs et textes des pages restent propres à l'AMAP. Installation documentée pour le développement seulement | |
 | NF-09 | Performance | ✅ | Pages légères. Optimisation automatique des images à faire | |
 
@@ -232,7 +232,7 @@ EVO-01 à EVO-07 : ⏸ hors V1.
 | N° | Question | État | Ce que fait le prototype |
 |----|----------|------|--------------------------|
 | Q-01 | Le producteur modifie-t-il sa fiche ? | Tranché le 15/11/2026 : il passe par son référent | Pas de modification par le producteur |
-| Q-02 | Plusieurs référents par producteur ? | Ouvert | Un seul référent |
+| Q-02 | Plusieurs référents par producteur ? | Tranché le 06/12/2026 : possible, en général un seul | Plusieurs référents possibles, signalés à l'administrateur |
 | Q-03 | Produits « Engagement de 50 / 100 / 1000 € » | Tranché le 16/11/2026 : montant comme un produit, ou crédit pour des commandes liées | REF-22, ADH-26 |
 | Q-04 | Fréquences des contrats | Ouvert | Toutes, 1 sur 2 et dates au choix, au choix du référent |
 | Q-05 | Modifier son contrat après la clôture ? | Ouvert | Non |

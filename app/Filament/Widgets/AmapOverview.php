@@ -25,7 +25,7 @@ class AmapOverview extends StatsOverviewWidget
         $nextYearMembers = User::whereHas('memberships', fn ($q) => $q->where('year', now()->year + 1)->whereNotNull('paid_at'))->count();
         $openPurchases = GroupPurchase::open()->when(! $user->isAdmin(), fn ($q) => $q->where('referent_id', $user->id))->count();
         $expected = Installment::where('status', InstallmentStatus::Expected)
-            ->when(! $user->isAdmin(), fn ($q) => $q->whereHas('producer', fn ($p) => $p->where('referent_id', $user->id)))
+            ->when(! $user->isAdmin(), fn ($q) => $q->whereHas('producer', fn ($p) => $p->managedBy($user)))
             ->count();
 
         return [

@@ -36,7 +36,7 @@
                     <select class="input" id="producer_id" name="producer_id">
                         <option value="">Choisissez…</option>
                         @foreach ($producers as $producer)
-                            <option value="{{ $producer->id }}" @selected((int) old('producer_id', $producerId) === $producer->id)>{{ $producer->name }} (référent : {{ $producer->referent->first_name }})</option>
+                            <option value="{{ $producer->id }}" @selected((int) old('producer_id', $producerId) === $producer->id)>{{ $producer->name }} (référent : {{ $producer->referents->pluck('first_name')->join(', ') }})</option>
                         @endforeach
                     </select>
                     @error('producer_id')<p class="mt-1 text-sm text-tomate">Choisissez un producteur.</p>@enderror

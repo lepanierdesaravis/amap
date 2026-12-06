@@ -28,7 +28,7 @@ class ExchangeController extends Controller
     public function show(Request $request): View
     {
         return view('member.exchanges', [
-            'producers' => Producer::published()->whereNotNull('referent_id')->with('referent')->orderBy('name')->get(),
+            'producers' => Producer::published()->has('referents')->with('referents')->orderBy('name')->get(),
             'messages' => MemberMessage::where('audience', MessageAudience::Members)->with('sender')->latest()->take(20)->get(),
             'canWriteToAll' => $request->user()->canOrder(),
             'audience' => $request->query('a', MessageAudience::Members->value),
@@ -87,7 +87,7 @@ class ExchangeController extends Controller
         return match ($audience) {
             MessageAudience::Members => User::membersInGoodStanding()->where('accepts_member_messages', true)->whereKeyNot($sender->id)->get(),
             // Sans référent, le message va au bureau.
-            MessageAudience::Referent => $producer?->referent ? collect([$producer->referent]) : $board(),
+            MessageAudience::Referent => $producer?->referents->isNotEmpty() ? $producer->referents : $board(),
             MessageAudience::Board => $board(),
         };
     }

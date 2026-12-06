@@ -19,18 +19,17 @@ class ContractOffersTable
             ->defaultSort('opens_at', 'desc')
             ->columns([
                 TextColumn::make('producer.name')->label('Producteur')->searchable()->sortable(),
-                TextColumn::make('title')->label('Contrat')->searchable(),
-                TextColumn::make('starts_on')->label('Saison')
-                    ->formatStateUsing(fn (ContractOffer $o) => $o->starts_on->translatedFormat('j M').' → '.$o->ends_on->translatedFormat('j M Y')),
+                TextColumn::make('title')->label('Contrat')->searchable()->wrap()
+                    ->description(fn (ContractOffer $o) => $o->starts_on->translatedFormat('j M').' → '.$o->ends_on->translatedFormat('j M Y')),
                 TextColumn::make('status')->label('Souscriptions')->badge()->state(fn (ContractOffer $o) => $o->status())
                     ->description(fn (ContractOffer $o) => 'jusqu\'au '.$o->closes_at->translatedFormat('j M à H\hi')),
                 TextColumn::make('contracts_count')->label('Adhérents')->counts('contracts')->alignCenter()
                     ->formatStateUsing(fn ($state, ContractOffer $o) => $o->max_contracts ? "{$state} / {$o->max_contracts}" : $state),
-                TextColumn::make('contracts_sum_total_cents')->label('Montant total')->sum('contracts', 'total_cents')->money('EUR', divideBy: 100, locale: 'fr'),
+                TextColumn::make('contracts_sum_total_cents')->label('Montant total')->sum('contracts', 'total_cents')->money('EUR', divideBy: 100, locale: 'fr')->visibleFrom('2xl'),
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('dupliquer')->label('Dupliquer pour la période suivante')->icon('heroicon-o-document-duplicate')->color('gray')
+                Action::make('dupliquer')->label('Dupliquer pour la période suivante')->icon('heroicon-o-document-duplicate')->color('gray')->iconButton()->tooltip('Dupliquer pour la période suivante')
                     ->modalDescription('Une copie non publiée est créée, avec toutes les dates décalées.')
                     ->schema([
                         Select::make('months')->label('Décaler de')->required()

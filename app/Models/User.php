@@ -10,6 +10,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -58,6 +59,14 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isAdmin() || $this->isReferent() || $this->hasProducerSpace();
+    }
+
+    /** Un utilisateur à qui l'on attribue un producteur devient référent (ADM-11). */
+    public function grantReferentRole(): void
+    {
+        if (! $this->isReferent()) {
+            $this->assignRole(Role::Referent->value);
+        }
     }
 
     /** Producteur avec une fiche rattachée : son espace est dans la gestion (tableau de bord, pointage). */
@@ -126,10 +135,10 @@ class User extends Authenticatable implements FilamentUser, HasName
         $query->whereHas('memberships', fn ($q) => $q->whereIn('year', [now()->year, now()->year + 1])->whereNotNull('paid_at'));
     }
 
-    /** Producteurs gérés par ce référent (celui qui les a créés). */
-    public function managedProducers(): HasMany
+    /** Producteurs attribués à ce référent par l'administrateur (ADM-11). */
+    public function managedProducers(): BelongsToMany
     {
-        return $this->hasMany(Producer::class, 'referent_id');
+        return $this->belongsToMany(Producer::class, 'producer_referent')->withTimestamps();
     }
 
     /** Fiche producteur rattachée au compte de l'espace producteur. */

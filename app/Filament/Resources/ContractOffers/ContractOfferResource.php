@@ -54,7 +54,7 @@ class ContractOfferResource extends Resource
     {
         $query = parent::getEloquentQuery()->with('producer');
 
-        return auth()->user()->isAdmin() ? $query : $query->whereHas('producer', fn ($q) => $q->where('referent_id', auth()->id()));
+        return auth()->user()->isAdmin() ? $query : $query->whereHas('producer', fn ($q) => $q->managedBy(auth()->user()));
     }
 
     public static function getRelations(): array

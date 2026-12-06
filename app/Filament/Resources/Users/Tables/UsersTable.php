@@ -20,12 +20,12 @@ class UsersTable
             ->columns([
                 TextColumn::make('last_name')->label('Nom')->sortable()->searchable(['first_name', 'last_name', 'email'])
                     ->formatStateUsing(fn (User $u) => $u->sort_name)->description(fn (User $u) => $u->email),
-                TextColumn::make('phone')->label('Téléphone')->toggleable(),
+                TextColumn::make('phone')->label('Téléphone')->toggleable()->visibleFrom('xl'),
                 TextColumn::make('roles.name')->label('Rôles')->badge()
                     ->formatStateUsing(fn (string $state) => Role::from($state)->getLabel()),
                 IconColumn::make('adhesion')->label('Adhésion '.now()->year)->boolean()->alignCenter()
                     ->state(fn (User $u) => $u->memberships->where('year', now()->year)->whereNotNull('paid_at')->isNotEmpty()),
-                IconColumn::make('adhesion_suivante')->label('Adhésion '.(now()->year + 1))->boolean()->alignCenter()
+                IconColumn::make('adhesion_suivante')->label('Adhésion '.(now()->year + 1))->boolean()->alignCenter()->visibleFrom('xl')
                     ->state(fn (User $u) => $u->memberships->where('year', now()->year + 1)->whereNotNull('paid_at')->isNotEmpty()),
             ])
             ->filters([

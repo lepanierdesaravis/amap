@@ -23,7 +23,7 @@ class Dashboard extends BaseDashboard
         $producer = auth()->user()->isOnlyProducer() ? auth()->user()->producer : null;
 
         return $producer
-            ? 'Espace producteur. Pour modifier votre fiche ou vos produits, contactez votre référent'.($producer->referent ? ' : '.$producer->referent->name : '').'.'
+            ? 'Espace producteur. Pour modifier votre fiche ou vos produits, contactez votre référent'.($producer->referents->isNotEmpty() ? ' : '.$producer->referents->pluck('name')->join(', ', ' ou ') : '').'.'
             : null;
     }
 }

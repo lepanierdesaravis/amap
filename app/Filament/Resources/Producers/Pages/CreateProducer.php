@@ -3,29 +3,34 @@
 namespace App\Filament\Resources\Producers\Pages;
 
 use App\Filament\Resources\Producers\ProducerResource;
+use App\Filament\Resources\Producers\Schemas\ProducerForm;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Schemas\Schema;
 
+/** ADM-11 : seul l'administrateur crée un producteur, en brouillon, et lui attribue un référent. */
 class CreateProducer extends CreateRecord
 {
     protected static string $resource = ProducerResource::class;
 
     protected static ?string $title = 'Ajouter un producteur';
 
-    /** Le référent qui crée le producteur en devient le gestionnaire. */
-    protected function mutateFormDataBeforeCreate(array $data): array
+    public function form(Schema $schema): Schema
     {
-        $data['referent_id'] = auth()->id();
+        return ProducerForm::configureCreate($schema);
+    }
 
-        return $data;
+    protected function afterCreate(): void
+    {
+        $this->getRecord()->referents->each->grantReferentRole();
     }
 
     protected function getRedirectUrl(): string
     {
-        return $this->getResource()::getUrl('edit', ['record' => $this->getRecord(), 'relation' => '0']);
+        return $this->getResource()::getUrl('edit', ['record' => $this->getRecord()]);
     }
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return 'Producteur créé : sa fiche est en ligne. Ajoutez maintenant ses produits.';
+        return 'Producteur créé en brouillon. Son référent peut maintenant compléter la fiche, puis la publier.';
     }
 }

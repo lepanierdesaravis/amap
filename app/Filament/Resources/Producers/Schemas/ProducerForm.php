@@ -4,22 +4,48 @@ namespace App\Filament\Resources\Producers\Schemas;
 
 use App\Enums\Participation;
 use App\Enums\Role;
+use App\Models\Producer;
 use App\Models\User;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 /**
- * Formulaire « Ajouter un producteur » : il suffit de le remplir
- * pour que la fiche publique soit créée.
+ * Fiche producteur. L'administrateur crée une fiche vierge et choisit le référent (ADM-11) ;
+ * le référent la complète, puis la publie avec le bouton « Publier » (REF-01, REF-02).
  */
 class ProducerForm
 {
+    /** Création par l'administrateur : le nom et le référent suffisent, la fiche reste en brouillon. */
+    public static function configureCreate(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Nouveau producteur')
+                ->description('La fiche est créée en brouillon, invisible sur le site. Son référent la complète, puis la publie.')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('name')->label('Nom de la ferme')->required()->maxLength(120),
+                    Select::make('participation')->label('Participation')->options(Participation::class)->default(Participation::Contract)->required(),
+                    self::referents()->columnSpanFull(),
+                ]),
+        ]);
+    }
+
+    /** Référents du producteur, choisis par l'administrateur. En général un seul. */
+    public static function referents(): Select
+    {
+        return Select::make('referents')->label('Référent')
+            ->relationship('referents', 'last_name')
+            ->getOptionLabelFromRecordUsing(fn (User $user) => "{$user->name} ({$user->email})")
+            ->multiple()->searchable(['first_name', 'last_name', 'email'])->preload()
+            ->helperText('En général un seul. La personne reçoit le rôle « Référent » si elle ne l\'a pas.')
+            ->visible(fn () => auth()->user()->isAdmin());
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -39,9 +65,12 @@ class ProducerForm
                     ]),
 
                 Section::make('Publication')
+                    ->description(fn (?Producer $record) => $record?->is_published
+                        ? 'En ligne : la fiche est visible sur le site.'
+                        : 'Brouillon : la fiche n\'est pas visible sur le site. Cliquez sur « Publier » quand elle est prête.')
                     ->columnSpan(1)
                     ->schema([
-                        Toggle::make('is_published')->label('Fiche visible sur le site')->default(true),
+                        self::referents(),
                         Select::make('participation')->label('Participation')->options(Participation::class)->default(Participation::Contract)->required(),
                         CheckboxList::make('product_types')->label('Types de produits')->options(config('amap.product_types'))->columns(2),
                         CheckboxList::make('labels')->label('Labels')->options(config('amap.labels')),

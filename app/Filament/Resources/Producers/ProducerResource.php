@@ -49,10 +49,10 @@ class ProducerResource extends Resource
         return ProducersTable::configure($table);
     }
 
-    /** Un référent ne voit que les producteurs qu'il a créés. */
+    /** Un référent ne voit que les producteurs qui lui sont attribués (ROL-17). */
     public static function getEloquentQuery(): Builder
     {
-        return Fields::scopeToReferent(parent::getEloquentQuery());
+        return Fields::scopeProducers(parent::getEloquentQuery()->with('referents'));
     }
 
     public static function getRelations(): array

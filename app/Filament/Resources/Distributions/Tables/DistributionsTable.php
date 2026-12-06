@@ -28,7 +28,7 @@ class DistributionsTable
                 TextColumn::make('date')->label('Date')->sortable()
                     ->formatStateUsing(fn (Distribution $d) => $d->label())
                     ->description(fn (Distribution $d) => $d->timeRange().' · '.$d->place),
-                TextColumn::make('producers_count')->label('Producteurs')->alignCenter(),
+                TextColumn::make('producers_count')->label('Producteurs')->alignCenter()->visibleFrom('xl'),
                 TextColumn::make('deliveries_count')->label('Livraisons')->alignCenter(),
                 TextColumn::make('status')->label('État')->badge(),
             ])
@@ -78,7 +78,7 @@ class DistributionsTable
                             $record->update(['status' => DistributionStatus::SummariesSent, 'closed_at' => now(), 'summaries_sent_at' => now()]);
                             Notification::make()->title("Récapitulatifs envoyés à {$sent} producteur(s).")->success()->send();
                         }),
-                ])->label('Documents')->icon('heroicon-m-document-arrow-down')->button()->color('gray'),
+                ])->label('Documents')->icon('heroicon-m-document-arrow-down')->button()->labeledFrom('xl')->tooltip('Documents')->color('gray'),
                 EditAction::make(),
             ]);
     }

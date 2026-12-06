@@ -14,7 +14,7 @@ class ProductPolicy
 
     public function view(User $user, Product $product): bool
     {
-        return $product->producer->referent_id === $user->id;
+        return $product->producer->isManagedBy($user);
     }
 
     public function create(User $user): bool
@@ -24,11 +24,11 @@ class ProductPolicy
 
     public function update(User $user, Product $product): bool
     {
-        return $product->producer->referent_id === $user->id;
+        return $product->producer->isManagedBy($user);
     }
 
     public function delete(User $user, Product $product): bool
     {
-        return $product->producer->referent_id === $user->id;
+        return $product->producer->isManagedBy($user);
     }
 }

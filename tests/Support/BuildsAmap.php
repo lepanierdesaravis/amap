@@ -54,13 +54,17 @@ trait BuildsAmap
     {
         $name = $attributes['name'] ?? 'Ferme '.Str::random(6);
 
-        return Producer::create($attributes + [
+        $producer = Producer::create($attributes + [
             'name' => $name,
             'slug' => Str::slug($name),
             'participation' => Participation::Both,
-            'referent_id' => $referent?->id,
             'is_published' => true,
         ]);
+        if ($referent) {
+            $producer->referents()->attach($referent);
+        }
+
+        return $producer;
     }
 
     /** Une échéance à pointer, sans passer par une souscription. */
@@ -124,7 +128,7 @@ trait BuildsAmap
         return GroupPurchase::create($attributes + [
             'title' => 'Huile d\'olive',
             'producer_id' => $producer->id,
-            'referent_id' => $producer->referent_id,
+            'referent_id' => $producer->referents()->value('users.id'),
             'opens_at' => now()->subDay(),
             'closes_at' => now()->addWeek(),
             'distribution_id' => $distribution->id,

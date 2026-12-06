@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Http\Middleware\Authenticate;
@@ -14,6 +15,8 @@ use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,6 +34,10 @@ class GestionPanelProvider extends PanelProvider
     public function boot(): void
     {
         // Dates au format français, quelle que soit la langue du navigateur.
+        // Dans les listes, « Modifier » en icône (avec infobulle) : les colonnes gardent la place
+        // quand le menu est ouvert. Un clic sur la ligne ouvre aussi la fiche.
+        EditAction::configureUsing(fn (EditAction $action) => $action->iconButton()->tooltip('Modifier'));
+
         DateTimePicker::configureUsing(fn (DateTimePicker $c) => $c->native(false)->firstDayOfWeek(1)
             ->displayFormat($c instanceof DatePicker ? 'd/m/Y' : 'd/m/Y H:i'));
     }
@@ -55,6 +62,9 @@ class GestionPanelProvider extends PanelProvider
                 'gray' => Color::Stone,
             ])
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
+            ->maxContentWidth(Width::Full)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.gestion-styles'))
             ->navigationGroups([
                 NavigationGroup::make('Producteurs et contrats'),
                 NavigationGroup::make('Commandes groupées'),

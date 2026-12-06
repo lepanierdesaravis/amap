@@ -28,8 +28,8 @@ class GroupPurchasesTable
                 TextColumn::make('status')->label('État')->badge()->state(fn (GroupPurchase $p) => $p->status())
                     ->description(fn (GroupPurchase $p) => 'clôture le '.$p->closes_at->translatedFormat('j M à H\hi')),
                 TextColumn::make('distribution.date')->label('Livraison')->date('j M Y')->sortable(),
-                TextColumn::make('orders_count')->label('Commandes')->counts('orders')->alignCenter(),
-                TextColumn::make('orders_sum_total_cents')->label('Montant')->sum('orders', 'total_cents')->money('EUR', divideBy: 100, locale: 'fr'),
+                TextColumn::make('orders_count')->label('Commandes')->counts('orders')->alignCenter()->visibleFrom('xl'),
+                TextColumn::make('orders_sum_total_cents')->label('Montant')->sum('orders', 'total_cents')->money('EUR', divideBy: 100, locale: 'fr')->visibleFrom('xl'),
             ])
             ->recordActions([
                 EditAction::make(),
@@ -84,7 +84,7 @@ class GroupPurchasesTable
 
                             return redirect(GroupPurchaseResource::getUrl('edit', ['record' => $copy]));
                         }),
-                ])->label('Plus')->icon('heroicon-m-ellipsis-vertical')->button()->color('gray'),
+                ])->label('Plus')->icon('heroicon-m-ellipsis-vertical')->button()->labeledFrom('xl')->color('gray'),
             ]);
     }
 

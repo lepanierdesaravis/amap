@@ -107,10 +107,10 @@ class DemoSeeder extends Seeder
             $producer = Producer::updateOrCreate(['slug' => $data['slug']], [
                 ...$data,
                 'is_published' => true,
-                'referent_id' => $participation === Participation::GroupPurchase ? $marc->id : $jean->id,
                 'cheque_payee' => $data['cheque_payee'] ?? $data['name'],
                 'user_id' => $data['slug'] === 'le-corti-des-aravis' ? $corti->id : null,
             ]);
+            $producer->referents()->sync([$participation === Participation::GroupPurchase ? $marc->id : $jean->id]);
             // « in_offer: false » : produit de la vitrine seulement (par exemple la viande au kilo du GAEC Bibollet).
             foreach ($products as $i => $product) {
                 $inOffer = $product['in_offer'] ?? true;
@@ -220,7 +220,7 @@ class DemoSeeder extends Seeder
 
         $first = Distribution::whereDate('date', '2026-11-21')->first();
         $model = GroupPurchase::updateOrCreate(['title' => 'Pain de la quinzaine – 21 novembre'], [
-            'producer_id' => $producer->id, 'contract_offer_id' => $offer->id, 'referent_id' => $producer->referent_id,
+            'producer_id' => $producer->id, 'contract_offer_id' => $offer->id, 'referent_id' => $producer->referents()->value('users.id'),
             'description' => 'Pains au levain, cuits au feu de bois.',
             'opens_at' => '2026-11-18 12:00', 'closes_at' => '2026-11-19 18:00', 'distribution_id' => $first->id,
         ]);
@@ -237,10 +237,24 @@ class DemoSeeder extends Seeder
     private function breadOrders(): void
     {
         $purchase = GroupPurchase::where('title', 'Pain de la quinzaine – 21 novembre')->with('items', 'contractOffer.contracts.user')->first();
-        foreach ($purchase->contractOffer->contracts->take(5) as $contract) {
-            app(OrderService::class)->saveGroupOrder($contract->user, $purchase, $purchase->items->random(2)->mapWithKeys(fn ($item) => [$item->id => mt_rand(1, 2)])->all());
-        }
+        $this->whileOpen($purchase, function (GroupPurchase $open) use ($purchase) {
+            foreach ($purchase->contractOffer->contracts->take(5) as $contract) {
+                app(OrderService::class)->saveGroupOrder($contract->user, $open, $purchase->items->random(2)->mapWithKeys(fn ($item) => [$item->id => mt_rand(1, 2)])->all());
+            }
+        });
         $purchase->update(['announced_at' => now()]);
+    }
+
+    /**
+     * Les dates de la démonstration sont fixes : une commande groupée déjà clôturée est rouverte
+     * le temps d'y passer les commandes, puis retrouve sa date de clôture.
+     */
+    private function whileOpen(GroupPurchase $purchase, callable $callback): void
+    {
+        $closes = $purchase->closes_at;
+        $purchase->update(['closes_at' => now()->max($closes)->addHour()]);
+        $callback($purchase->fresh('items'));
+        $purchase->update(['closes_at' => $closes]);
     }
 
     private function groupPurchases(): void
@@ -328,12 +342,11 @@ class DemoSeeder extends Seeder
         // Commande groupée déjà clôturée (livrée le 21 novembre) : créée en l'ouvrant temporairement.
         $closed = GroupPurchase::where('closes_at', '<', now())->with('items')->first();
         if ($closed) {
-            $closes = $closed->closes_at;
-            $closed->update(['closes_at' => now()->addHour()]);
-            foreach ($members->random(10) as $member) {
-                $orders->saveGroupOrder($member, $closed->fresh(), $closed->items->random(mt_rand(1, 2))->mapWithKeys(fn ($item) => [$item->id => mt_rand(1, 2)])->all());
-            }
-            $closed->update(['closes_at' => $closes]);
+            $this->whileOpen($closed, function (GroupPurchase $open) use ($members, $orders) {
+                foreach ($members->random(10) as $member) {
+                    $orders->saveGroupOrder($member, $open, $open->items->random(mt_rand(1, 2))->mapWithKeys(fn ($item) => [$item->id => mt_rand(1, 2)])->all());
+                }
+            });
         }
 
         // Une partie des premiers règlements est déjà reçue ou encaissée.

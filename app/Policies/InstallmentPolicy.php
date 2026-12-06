@@ -21,14 +21,14 @@ class InstallmentPolicy
     public function view(User $user, Installment $installment): bool
     {
         return $this->isProducerOf($user, $installment)
-            || $installment->producer->referent_id === $user->id
+            || $installment->producer->isManagedBy($user)
             || $installment->user_id === $user->id;
     }
 
     public function update(User $user, Installment $installment): bool
     {
         return $this->isProducerOf($user, $installment)
-            || ($installment->producer->referent_id === $user->id && $installment->payment_method !== PaymentMethod::Transfer);
+            || ($installment->producer->isManagedBy($user) && $installment->payment_method !== PaymentMethod::Transfer);
     }
 
     private function isProducerOf(User $user, Installment $installment): bool

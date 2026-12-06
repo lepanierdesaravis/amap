@@ -17,7 +17,7 @@ class Producer extends Model
         'name', 'slug', 'farmer_names', 'address', 'city', 'phone', 'email', 'website',
         'social_links', 'tagline', 'description', 'cover_photo', 'photos', 'documents',
         'product_types', 'labels', 'participation', 'cheque_payee', 'iban', 'siret',
-        'referent_id', 'user_id', 'is_published',
+        'user_id', 'is_published',
     ];
 
     protected function casts(): array
@@ -61,10 +61,23 @@ class Producer extends Model
         return 'slug';
     }
 
-    /** Producteurs dont l'utilisateur est le référent ou le producteur lui-même. */
+    /** Producteurs attribués à ce référent (ROL-17). */
+    public function scopeManagedBy(Builder $query, User $user): void
+    {
+        $query->whereHas('referents', fn (Builder $q) => $q->whereKey($user->id));
+    }
+
+    /** Producteurs dont l'utilisateur est un référent ou le producteur lui-même. */
     public function scopeManagedOrOwnedBy(Builder $query, User $user): void
     {
-        $query->where(fn (Builder $q) => $q->where('referent_id', $user->id)->orWhere('user_id', $user->id));
+        $query->where(fn (Builder $q) => $q->managedBy($user)->orWhere('user_id', $user->id));
+    }
+
+    public function isManagedBy(User $user): bool
+    {
+        return $this->relationLoaded('referents')
+            ? $this->referents->contains('id', $user->id)
+            : $this->referents()->whereKey($user->id)->exists();
     }
 
     public function scopePublished(Builder $query): void
@@ -72,9 +85,10 @@ class Producer extends Model
         $query->where('is_published', true);
     }
 
-    public function referent(): BelongsTo
+    /** Référents attribués par l'administrateur : en général un seul (ADM-11). */
+    public function referents(): BelongsToMany
     {
-        return $this->belongsTo(User::class, 'referent_id');
+        return $this->belongsToMany(User::class, 'producer_referent')->withTimestamps()->orderBy('last_name');
     }
 
     public function account(): BelongsTo

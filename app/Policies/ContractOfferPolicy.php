@@ -14,7 +14,7 @@ class ContractOfferPolicy
 
     public function view(User $user, ContractOffer $offer): bool
     {
-        return $offer->producer->referent_id === $user->id;
+        return $offer->producer->isManagedBy($user);
     }
 
     public function create(User $user): bool
@@ -24,11 +24,11 @@ class ContractOfferPolicy
 
     public function update(User $user, ContractOffer $offer): bool
     {
-        return $offer->producer->referent_id === $user->id;
+        return $offer->producer->isManagedBy($user);
     }
 
     public function delete(User $user, ContractOffer $offer): bool
     {
-        return $offer->producer->referent_id === $user->id && $offer->contracts()->doesntExist();
+        return $offer->producer->isManagedBy($user) && $offer->contracts()->doesntExist();
     }
 }
