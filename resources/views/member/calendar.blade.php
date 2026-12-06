@@ -24,12 +24,21 @@
             </dialog>
         </section>
 
-        <h2 class="mt-10 text-xl font-bold">Date par date</h2>
+        {{-- Les distributions passées sont masquées par défaut. --}}
+        @php($pastCount = $distributions->filter(fn ($d) => $d->date->isPast() && ! $d->date->isToday())->count())
+        <div x-data="{ showPast: false }">
+        <div class="mt-10 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xl font-bold">Date par date</h2>
+            @if ($pastCount)
+                <button type="button" x-on:click="showPast = ! showPast" class="text-sm font-bold text-vert"
+                        x-text="showPast ? 'Masquer les distributions passées' : 'Afficher les distributions passées ({{ $pastCount }})'">Afficher les distributions passées ({{ $pastCount }})</button>
+            @endif
+        </div>
         <ol class="mt-4 space-y-3">
             @foreach ($distributions as $d)
                 @php($groups = \App\Services\SeasonCalendar::byProducer($entries[$d->id] ?? []))
                 @php($past = $d->date->isPast() && ! $d->date->isToday())
-                <li id="distribution-{{ $d->id }}" @class(['card flex scroll-mt-24 gap-4 target:ring-4 target:ring-miel', 'opacity-50' => $past, 'ring-2 ring-vert' => $groups && ! $past])>
+                <li id="distribution-{{ $d->id }}" @if ($past) x-show="showPast" x-cloak @endif @class(['card flex scroll-mt-24 gap-4 target:ring-4 target:ring-miel', 'opacity-50' => $past, 'ring-2 ring-vert' => $groups && ! $past])>
                     <div @class(['w-16 shrink-0 self-start rounded-xl text-center', 'bg-vert text-white' => $groups, 'bg-creme text-doux' => ! $groups])>
                         <p class="pt-1 text-xs uppercase">{{ $d->date->translatedFormat('D') }}</p>
                         <p class="text-3xl leading-none font-extrabold">{{ $d->date->day }}</p>
@@ -71,5 +80,6 @@
                 </li>
             @endforeach
         </ol>
+        </div>
     </div>
 </x-layouts.app>

@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Filament\Resources\Producers\Pages\CreateProducer;
 use App\Filament\Resources\Producers\Pages\EditProducer;
 use App\Filament\Resources\Producers\Pages\ListProducers;
+use App\Filament\Resources\Producers\RelationManagers\ProductsRelationManager;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\Producer;
 use App\Models\User;
@@ -107,5 +108,14 @@ class ProducerManagementTest extends TestCase
 
         $this->assertTrue($producer->isManagedBy($member));
         $this->assertTrue($member->fresh()->isReferent());
+    }
+
+    #[Test]
+    public function l_unite_de_vente_separe_la_mesure_et_la_contenance(): void
+    {
+        $this->assertSame(['pot', '450 g'], ProductsRelationManager::splitUnit('pot de 450 g'));
+        $this->assertSame(['kg', null], ProductsRelationManager::splitUnit('kg'));
+        // Unité hors liste : gardée telle quelle.
+        $this->assertSame(['les 24', null], ProductsRelationManager::splitUnit('les 24'));
     }
 }

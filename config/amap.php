@@ -63,6 +63,30 @@ return [
         'epicerie' => 'Épicerie',
     ],
 
+    // Unités de vente des produits : mesure de base, avec une contenance facultative pour les contenants
+    // (« pot » + « 450 g » donne « pot de 450 g »).
+    'units' => [
+        'kg' => 'Kilo (kg)',
+        '100 g' => '100 g',
+        'l' => 'Litre (l)',
+        'pièce' => 'À l\'unité (pièce)',
+        'douzaine' => 'Douzaine',
+        'botte' => 'Botte',
+        'panier' => 'Panier',
+        'pain' => 'Pain',
+        'pot' => 'Pot',
+        'bocal' => 'Bocal',
+        'bouteille' => 'Bouteille',
+        'fontaine' => 'Fontaine (bag-in-box)',
+        'sachet' => 'Sachet',
+        'barquette' => 'Barquette',
+        'cagette' => 'Cagette',
+        'carton' => 'Carton',
+    ],
+
+    // Unités sans contenance à préciser.
+    'units_without_size' => ['kg', '100 g', 'l', 'pièce', 'douzaine'],
+
     'labels' => [
         'bio' => 'Agriculture biologique',
         'demeter' => 'Demeter',

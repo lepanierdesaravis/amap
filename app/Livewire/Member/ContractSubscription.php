@@ -232,6 +232,20 @@ class ContractSubscription extends Component
         $this->redirectRoute('espace.contrats.index', navigate: false);
     }
 
+    public function cancel(OrderService $orders): void
+    {
+        try {
+            $orders->cancelContract(auth()->user(), $this->offer);
+        } catch (ValidationException $e) {
+            $this->addError('save', collect($e->errors())->flatten()->first());
+
+            return;
+        }
+
+        session()->flash('status', 'Votre contrat avec '.$this->offer->producer->name.' est annulé.');
+        $this->redirectRoute('espace.contrats.index', navigate: false);
+    }
+
     public function money(int $cents): string
     {
         return Money::format($cents);

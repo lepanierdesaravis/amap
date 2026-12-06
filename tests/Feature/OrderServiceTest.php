@@ -145,4 +145,32 @@ class OrderServiceTest extends TestCase
         $this->assertSame(0, GroupOrder::count());
         $this->assertSame(0, Delivery::count());
     }
+
+    #[Test]
+    public function l_adherent_annule_son_contrat_tant_que_les_souscriptions_sont_ouvertes(): void
+    {
+        $producer = $this->producer();
+        $product = $this->product($producer);
+        $distributions = $this->distributions($producer, 2);
+        $offer = $this->contractOffer($producer);
+        $user = $this->member();
+        $line = [['product_id' => $product->id, 'quantity' => 1, 'frequency' => Frequency::Every, 'distribution_ids' => $distributions->pluck('id')->all()]];
+
+        // Paiement pointé : l'annulation passe par le référent.
+        $contract = $this->service()->saveContract($user, $offer, $line, 1, PaymentMethod::Cheque);
+        $contract->installmentsDue()->update(['status' => InstallmentStatus::Received]);
+        $this->assertThrows(fn () => $this->service()->cancelContract($user, $offer), ValidationException::class);
+
+        $contract->installmentsDue()->update(['status' => InstallmentStatus::Expected]);
+        $this->service()->cancelContract($user, $offer);
+
+        $this->assertSame(0, $user->contracts()->count());
+        $this->assertSame(0, Delivery::where('user_id', $user->id)->count());
+        $this->assertSame(0, $user->installments()->count());
+
+        // Souscriptions fermées : plus d'annulation en ligne.
+        $this->service()->saveContract($user, $offer, $line, 1, PaymentMethod::Cheque);
+        $offer->update(['closes_at' => now()->subMinute()]);
+        $this->assertThrows(fn () => $this->service()->cancelContract($user, $offer), ValidationException::class);
+    }
 }

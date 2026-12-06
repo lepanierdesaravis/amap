@@ -97,6 +97,27 @@ class OrderService
         return $contract;
     }
 
+    /**
+     * Annulation complète d'un contrat par l'adhérent, tant que les souscriptions sont ouvertes
+     * et qu'aucun paiement n'est pointé. Livraisons et échéances disparaissent avec lui.
+     */
+    public function cancelContract(User $user, ContractOffer $offer): void
+    {
+        $this->ensureCanOrder($user, $offer->isOpen(), 'Les souscriptions de ce contrat sont fermées : contactez votre référent pour l\'annuler.');
+
+        $contract = Contract::where(['user_id' => $user->id, 'contract_offer_id' => $offer->id])->first()
+            ?? throw ValidationException::withMessages(['order' => 'Vous n\'avez pas de contrat avec ce producteur.']);
+        if ($contract->groupOrders()->exists()) {
+            throw ValidationException::withMessages(['order' => 'Des commandes ont déjà été passées sur cet engagement : contactez votre référent pour l\'annuler.']);
+        }
+
+        DB::transaction(function () use ($contract) {
+            $this->clear($contract->lines()->get(), $contract);
+            $contract->lines()->delete();
+            $contract->delete();
+        });
+    }
+
     /** @param  array<int, int>  $quantities  identifiant d'article => quantité */
     public function saveGroupOrder(User $user, GroupPurchase $purchase, array $quantities): ?GroupOrder
     {

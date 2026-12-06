@@ -43,8 +43,21 @@ class ProductsRelationManager extends RelationManager
                     ->live()->columnSpanFull(),
                 Fields::money('price_cents', 'Prix')
                     ->label(fn (Get $get) => $get('is_amount') ? 'Montant pour la saison' : 'Prix par livraison'),
-                TextInput::make('unit')->label('Unité')->placeholder('panier, pièce, kg, litre…')->required()->default('panier')
-                    ->hidden(fn (Get $get) => $get('is_amount'))->dehydrateStateUsing(fn ($state, Get $get) => $get('is_amount') ? 'engagement' : $state),
+                // Unité : une mesure de base, et la contenance pour un contenant (« pot de 450 g »).
+                Select::make('unit')->label('Unité de vente')->required()->default('panier')->live()
+                    ->options(fn (?Product $record) => self::unitOptions($record?->unit))
+                    ->formatStateUsing(fn (?string $state) => self::splitUnit($state)[0])
+                    ->hidden(fn (Get $get) => $get('is_amount'))->dehydratedWhenHidden()
+                    ->dehydrateStateUsing(fn ($state, Get $get) => match (true) {
+                        (bool) $get('is_amount') => 'engagement',
+                        filled($get('unit_size')) && ! in_array($state, config('amap.units_without_size'), true) => $state.' de '.trim($get('unit_size')),
+                        default => $state,
+                    }),
+                TextInput::make('unit_size')->label('Contenance')->placeholder('450 g, 75 cl, 1 kg…')->maxLength(30)
+                    ->helperText('Facultatif : « pot » et « 450 g » donnent « pot de 450 g ».')
+                    ->dehydrated(false)
+                    ->afterStateHydrated(fn (TextInput $component, ?Product $record) => $component->state(self::splitUnit($record?->unit)[1]))
+                    ->hidden(fn (Get $get) => $get('is_amount') || in_array($get('unit'), config('amap.units_without_size'), true)),
 
                 Section::make('Icône dans le calendrier')
                     ->description('Choisissez le type de produit pour voir toutes ses icônes, ou tapez pour chercher. Une couleur distingue deux producteurs : une chèvre noire, une chèvre blanche…')
@@ -74,6 +87,28 @@ class ProductsRelationManager extends RelationManager
                 Textarea::make('description')->label('Description')->rows(2)->columnSpanFull(),
                 Toggle::make('is_active')->label('Proposé actuellement')->default(true),
             ]);
+    }
+
+    /**
+     * « pot de 450 g » => ['pot', '450 g'] ; une unité hors liste reste telle quelle.
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    public static function splitUnit(?string $unit): array
+    {
+        if ($unit && preg_match('/^(.+?) de (.+)$/u', $unit, $m) && array_key_exists($m[1], config('amap.units'))) {
+            return [$m[1], $m[2]];
+        }
+
+        return [$unit, null];
+    }
+
+    /** Unités proposées, plus l'unité actuelle du produit si elle n'est pas dans la liste. */
+    private static function unitOptions(?string $unit): array
+    {
+        $base = self::splitUnit($unit)[0];
+
+        return config('amap.units') + ($base && $base !== 'engagement' ? [$base => $base] : []);
     }
 
     /** Produit d'un autre producteur qui a déjà cette icône dans cette couleur. */

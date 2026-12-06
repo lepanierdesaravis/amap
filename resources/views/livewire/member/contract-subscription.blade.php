@@ -231,6 +231,13 @@
                             <span wire:loading.remove wire:target="save">{{ $saved ? 'Enregistrer les modifications' : 'Valider mon contrat' }}</span>
                             <span wire:loading wire:target="save">Enregistrement…</span>
                         </button>
+                        @if ($saved)
+                            <button type="button" wire:click="cancel" wire:confirm="Annuler votre contrat avec {{ $producer->name }} ? Ses livraisons et ses échéances seront supprimées."
+                                    class="mt-3 w-full rounded-xl py-2 text-sm font-bold text-tomate ring-1 ring-tomate/40 hover:bg-terre-clair">
+                                Annuler ce contrat
+                            </button>
+                            <p class="mt-1 text-center text-xs text-doux">Possible jusqu'au {{ $offer->closes_at->translatedFormat('j F') }}, tant qu'aucun paiement n'est pointé.</p>
+                        @endif
                     @endif
                 </section>
             </aside>
