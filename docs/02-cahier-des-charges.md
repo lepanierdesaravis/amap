@@ -1,6 +1,6 @@
-# Cahier des charges (v1.2 – 16/11/2026)
+# Cahier des charges (v1.3 – 06/12/2026)
 
-*Version mise en forme du cahier des charges initial (fichier org de l'AMAP). Elle intègre les réponses à l'audit et les règles tirées des documents existants : contrat type 2026 du Corti des Aravis, code de bonne conduite 2026, bulletin d'adhésion et planning 2026.*
+*Version mise en forme du cahier des charges initial (fichier org de l'AMAP). Elle intègre les réponses à l'audit et les règles tirées des documents existants : contrat type 2026 du Corti des Aravis, code de bonne conduite 2026, bulletin d'adhésion et planning 2026. La v1.3 reprend la relecture de Laurent Hermant (novembre et décembre 2026).*
 
 **Faire évoluer ce document.** Ce fichier est la seule version du cahier des charges. On le modifie sur GitHub (crayon ✏️, puis « Create a new branch and start a pull request »), et la modification est relue avant d'être fusionnée. Chaque exigence porte un numéro (`ADH-07`, `REF-13`…) :
 
@@ -60,17 +60,19 @@ Scénarios d'e-mail marketing avancés, tutoriels interactifs, vidéos pédagogi
 | Terme                       | Définition                                                                                                   |
 |-----------------------------|--------------------------------------------------------------------------------------------------------------|
 | Adhérent (amapien·ne)       | Personne à jour de sa cotisation annuelle                                                                    |
-| Producteur                  | Paysan ou paysanne partenaire. Il a un espace et des produits.                                               |
+| Producteur                  | Paysan ou paysanne partenaire. Il a un espace et des produits. Il est adhérent, exonéré de cotisation.         |
 | Référent                    | Adhérent bénévole qui suit un ou plusieurs producteurs ou commandes groupées (le « super-utilisateur »)      |
+| Administrateur              | Membre du bureau qui paramètre et gère le site : comptes, rôles, producteurs et référents                    |
 | Contrat (commande standard) | Engagement d'un adhérent auprès d'un producteur pour une saison : produits, quantités, fréquence, échéancier |
 | Offre de contrat            | Ce que propose un producteur pour une saison (période, produits, prix, fréquences et échéanciers possibles)  |
 | Commande groupée            | Commande ponctuelle, avec une date d'ouverture et une date de clôture, livrée lors d'une distribution donnée |
 | Distribution                | Une date de remise des paniers (n°, date, lieu, horaires, producteurs présents)                              |
 | Permanence                  | Participation d'un adhérent à l'organisation d'une distribution (installation, distribution, nettoyage)      |
+| Permanent                   | Adhérent qui tient une permanence lors d'une distribution                                                    |
 | Responsable de distribution | Personne qui coordonne une distribution et envoie le rappel aux permanents                                   |
 | Échéance                    | Un règlement prévu (montant, mois d'encaissement, mode chèque ou virement, bénéficiaire)                     |
 | Pointage                    | Le fait de marquer une échéance comme reçue ou encaissée                                                     |
-| Feuille d'émargement        | Liste imprimable « adhérent / quantité / signature », une par produit et par distribution                    |
+| Feuille d'émargement        | Liste imprimable « adhérent / quantité / signature », une par produit et par distribution. La signature atteste que l'adhérent a récupéré son panier |
 
 ## 3. Rôles et droits
 
@@ -86,8 +88,8 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 | ROL-06 | S'inscrire aux permanences                             |          | ✔           |                        | ✔                   | ✔          |
 | ROL-07 | Voir le pointage de ses propres paiements              |          | ✔ (lecture) |                        | ✔                   | ✔          |
 | ROL-08 | Voir les récapitulatifs de commandes qui le concernent |          |             | ✔ (les siennes)        | ✔ (ses producteurs) | ✔          |
-| ROL-09 | Pointer les paiements                                  |          |             | ✔ (les siens)          | ✔ (ses producteurs) | ✔          |
-| ROL-10 | Créer ou modifier une page producteur et ses produits  |          |             | (à décider : sa fiche) | ✔ (ses producteurs) | ✔ (tous)   |
+| ROL-09 | Pointer les paiements                                  |          |             | ✔ (les siens)          | ✔ (ses producteurs, sauf les virements) | ✔ |
+| ROL-10 | Créer ou modifier une page producteur et ses produits  |          |             | (à décider : sa fiche) | ✔ (modifier ses producteurs) | ✔ (créer, tous) |
 | ROL-11 | Créer ou gérer une commande groupée                    |          |             |                        | ✔ (les siennes)     | ✔ (toutes) |
 | ROL-12 | Inscrire un adhérent à une permanence                  |          |             |                        | ✔                   | ✔          |
 | ROL-13 | Gérer les distributions et valider leur clôture        |          |             |                        |                     | ✔          |
@@ -95,7 +97,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 | ROL-15 | Gérer les comptes et les rôles, modérer, paramètres    |          |             |                        |                     | ✔          |
 | ROL-16 | Envoyer des e-mails groupés (lettre d'information)     |          |             |                        | (à décider)         | ✔          |
 
-**ROL-17** Règle par défaut : un référent modifie **les producteurs et commandes groupées qu'il a créés ou qui lui sont attribués**. L'administrateur peut attribuer plusieurs référents à un même producteur.
+**ROL-17** Un référent n'accède qu'**aux producteurs qui lui sont attribués** (fiche, produits, offres de contrat, contrats, pointage) et aux commandes groupées qu'il a créées ou qui lui sont attribuées. L'administrateur crée les producteurs et les attribue (ADM-11) ; il peut attribuer plusieurs référents à un même producteur (Q-02).
 
 ## 4. Partie publique (vitrine)
 
@@ -121,13 +123,13 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 ### 5.1 Tableau de bord
 
-**ADH-01** Il affiche : la prochaine distribution (ce que je récupère, si je suis de permanence), les commandes groupées ouvertes, mes échéances à venir et une alerte si mon adhésion est à renouveler.
+**ADH-01** Il affiche : la prochaine distribution (ce que je récupère, si je suis permanent), les commandes groupées ouvertes, mes échéances à venir et une alerte si mon adhésion est à renouveler.
 
 ### 5.2 Compte et adhésion
 
 -   **ADH-02** Création du compte (e-mail et mot de passe), validation de l'adresse e-mail, mot de passe oublié.
 -   **ADH-03** Profil : nom, prénom, adresse, téléphones, **consentement au partage du téléphone** avec les autres adhérents (pour les remplacements de permanence).
--   **ADH-04** Adhésion annuelle : montant paramétrable (20 € en 2026). Paiement en ligne (HelloAsso) ou déclaration « chèque » ou « virement », avec pointage par l'admin.
+-   **ADH-04** Adhésion annuelle : montant paramétrable (20 € en 2026). Paiement en ligne (HelloAsso) ou déclaration « chèque » ou « virement », avec pointage par l'admin. Les producteurs partenaires sont adhérents, exonérés de cotisation.
 -   **ADH-05** Les fonctions de commande ne sont disponibles **qu'une fois l'adhésion validée**.
 
 ### 5.3 Parcours « commande standard » (souscrire un contrat)
@@ -135,7 +137,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 1.  **ADH-06** Tableau de bord → « Mes contrats » → liste des **offres de contrat ouvertes**, par producteur.
 2.  **ADH-07** Pour chaque producteur : liste des produits et de leurs prix. Pour chaque produit, l'adhérent choisit :
     -   la **quantité** ;
-    -   la **fréquence**, parmi les choix autorisés par le producteur : toutes les distributions, 1 sur 2 (série A ou série B), ou dates choisies à la main ;
+    -   la **fréquence**, parmi les choix autorisés par le producteur : toutes les distributions, 1 sur 2 (série A ou série B), ou dates choisies à la main (à confirmer, Q-04) ;
     -   le **calendrier personnel** et le **panier** se mettent à jour en direct, avec une icône par produit sur chaque date.
 3.  **ADH-08** « Voir mon panier » : récapitulatif **par producteur**, avec le nombre de livraisons, le total, et le **choix de l'échéancier** (par exemple 1, 3 ou 6 chèques, selon ce que le producteur autorise) et du mode (chèque ou virement). L'écran affiche l'ordre du chèque ou le RIB, ainsi que les mois d'encaissement.
 4.  **ADH-09** Validation → **e-mail de confirmation** avec le récapitulatif, l'échéancier et le contrat du producteur en PDF.
@@ -143,7 +145,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 ### 5.4 Parcours « commande groupée »
 
-1.  **ADH-11** Tableau de bord → « Commandes groupées » → commandes ouvertes (souvent une seule), avec la date de clôture et la date de livraison.
+1.  **ADH-11** Tableau de bord → « Commandes groupées » → commandes ouvertes (souvent une seule), avec la date de clôture, la date et le lieu de livraison.
 2.  **ADH-12** L'adhérent sélectionne des produits et des quantités. Le panier et le calendrier se mettent à jour.
 3.  **ADH-13** « Voir mon panier » : récapitulatif par producteur, total, modalités de paiement indiquées par le référent.
 4.  **ADH-14** Validation → e-mail de confirmation. L'adhérent peut modifier sa commande jusqu'à la clôture.
@@ -154,15 +156,15 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 -   **ADH-16** Calendrier général des distributions, avec les producteurs présents à chaque date.
 -   **Inscription aux permanences** (règles du code de bonne conduite) :
     -   **ADH-17** les adhérents avec contrats choisissent **3 vœux de dates** et l'AMAP en retient 1 ou 2 ; les adhérents qui ne font que des commandes groupées choisissent 1 date ;
-    -   **ADH-18** chaque distribution a une équipe de 5 à 6 personnes, plus un **responsable de distribution** ;
+    -   **ADH-18** chaque distribution a une équipe de 5 à 6 permanents, plus un **responsable de distribution** ;
     -   **ADH-19** en cas d'empêchement : échange avec un autre adhérent ou remplaçant extérieur (nom, téléphone, e-mail), saisi sur le site ;
     -   **ADH-20** une absence non remplacée est consignée (liste des « adhérents sollicitables ») ;
-    -   **ADH-21** le référent ou l'admin peut inscrire ou déplacer un adhérent.
+    -   **ADH-21** le référent ou l'administrateur peut inscrire ou déplacer un adhérent.
 -   Rappels automatiques (§11, MEL-07).
 
 ### 5.6 Mes paiements
 
-**ADH-22** Il affiche la liste de mes échéances par producteur et leur statut de pointage (en lecture seule) : attendu, reçu ou encaissé.
+**ADH-22** Il affiche la liste de mes échéances par producteur et leur statut de pointage (en lecture seule) : attendu, reçu ou encaissé. Les étapes du pointage sont à revoir (Q-16).
 
 ### 5.7 Échanges entre adhérents (retours du 16/11/2026)
 
@@ -181,9 +183,9 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 ## 6. Espace référent (back-office)
 
-### 6.1 Ajouter ou modifier un producteur
+### 6.1 Modifier un producteur
 
-**REF-01** Le bouton « Ajouter un producteur » ouvre un formulaire :
+**REF-01** Le référent complète et modifie la fiche des producteurs qui lui sont attribués (l'administrateur les crée, ADM-11) :
 
 -   nom de la ferme, nom des producteurs, commune et adresse, téléphone, e-mail, site web et réseaux sociaux, SIRET (pour le contrat) ;
 -   types de produits (cases à cocher), labels (Bio, Demeter, Nature & Progrès…) ;
@@ -196,7 +198,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 ### 6.2 Produits et offres de contrat (le « magasin » standard)
 
 -   **REF-04** **Produits** : nom, description, photo, unité (panier, pièce, kg, litre…), prix unitaire, actif ou inactif. On peut **dupliquer** un produit.
--   **REF-20** **Icône de chaque produit**, choisie dans une banque d'icônes (légumes, fruits, animaux, pain…), avec une **couleur** et un type de produit pour la légende (par exemple une chèvre noire pour « Fromage de chèvre »). Une même icône dans une même couleur ne peut pas servir à deux producteurs : deux chevriers prennent la chèvre en noir et en blanc. Dans le sélecteur, les icônes prennent la couleur choisie.
+-   **REF-20** **Icône de chaque produit**, choisie dans une banque d'icônes (légumes, fruits, animaux, pain…), avec une **couleur** et un type de produit pour la légende (par exemple une chèvre noire pour « Fromage de chèvre »). Une même icône dans une même couleur ne peut pas servir à deux producteurs : deux chevriers prennent la chèvre en noir et en blanc. Dans le sélecteur, les icônes prennent la couleur choisie. La banque couvre aussi les aliments courants (pain, viennoiseries, huile, farine…), et toute icône utilisée par un produit, y compris un produit importé, figure dans le sélecteur.
 -   **REF-21** Une **photo** peut remplacer l'icône sur la fiche producteur et l'écran de souscription. Le calendrier garde toujours l'icône.
 -   **REF-22** **Montants d'engagement** : au lieu de produits, le référent peut proposer plusieurs montants qu'il définit (par exemple 50 €, 100 €, 200 €), pour les producteurs dont les produits varient dans l'année. Le montant vaut pour toute la saison, quel que soit le nombre de livraisons.
 -   **Offre de contrat** (par producteur et par saison) :
@@ -224,21 +226,22 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 ### 6.4 Suivi et pointage
 
 -   **REF-17** Liste des contrats et des commandes de ses producteurs, avec filtres et export Excel.
--   **REF-18** **Outil de pointage** : pour chaque adhérent et chaque échéance, cases « reçu » et « encaissé » (avec date et n° de chèque facultatif). L'adhérent voit le statut.
--   **REF-19** Documents de distribution (§10) consultables et téléchargeables.
+-   **REF-18** **Outil de pointage**, **commun au référent et au producteur** (PRO-03) : pour chaque adhérent et chaque échéance, cases « reçu » et « encaissé » (avec date et n° de chèque facultatif), recherche par adhérent, filtres (mode de paiement, état) et tri. L'adhérent voit le statut. Le référent pointe les chèques et les règlements sur place de ses producteurs ; les **virements** arrivent sur le compte du producteur, **lui seul les pointe**.
+-   **REF-19** Documents de distribution (§10) consultables et téléchargeables (qui y accède : Q-15).
 
 ## 7. Espace producteur
 
 -   **PRO-01** Calendrier des distributions où il est attendu, avec les quantités à préparer.
 -   **PRO-02** **Récapitulatif des commandes** passées chez lui : par distribution, par produit et par adhérent. Il peut le consulter en ligne, le télécharger en PDF ou en Excel, et le reçoit par e-mail.
--   **PRO-03** **Outil de pointage** de ses paiements (mêmes fonctions que pour le référent, limitées à ses adhérents).
+-   **PRO-03** **Outil de pointage** de ses paiements : le même que celui de son référent (REF-18), limité à ses adhérents. Il est seul à pointer ses virements.
 -   **PRO-04** (À décider) Modification de sa propre fiche et de ses produits, avec validation par le référent.
 -   **PRO-05** Téléchargement de la liste de ses adhérents engagés (PDF ou tableur), si le référent l'a autorisé (REF-23).
+-   **PRO-06** L'espace producteur est dans le **back-office**, comme celui des référents et de l'administrateur, pour bien le distinguer de l'espace adhérent. À la connexion, le producteur y arrive directement. Il peut aussi commander comme adhérent, mais cet espace reste au second plan. Les feuilles d'émargement ne lui sont pas proposées : elles servent au responsable de distribution.
 
 ## 8. Administration
 
 -   **ADM-01** Accès complet à tous les contenus et données.
--   **ADM-02** Pages d'information et page d'accueil : modification par blocs simples (texte, image, bouton, encadré « actualité »).
+-   **ADM-02** Pages d'information et page d'accueil : création d'une page et choix de son emplacement (menu principal ou pied de page), modification par blocs simples (texte, image JPEG ou PNG, bouton, encadré « actualité »).
 -   **ADM-03** Comptes : création, rôles, attribution des référents aux producteurs, désactivation.
 -   **ADM-04** Modération (désactiver un compte, masquer un contenu, journal des modifications).
 -   **ADM-05** **Distributions** : création du calendrier annuel (génération automatique un samedi sur deux en semaine impaire, puis ajustements), lieux, horaires, producteurs présents par date.
@@ -247,6 +250,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 -   **ADM-08** Adhésions : liste, pointage des cotisations, export.
 -   **ADM-09** Paramètres : nom de l'AMAP, logo, couleurs, adresses, montant de la cotisation, adresses e-mail de destination (pour la réutilisation par d'autres AMAP).
 -   **ADM-10** E-mails groupés : lettre d'information et annonces, envoyées à tous les adhérents ou à un groupe (par exemple « adhérents ayant un contrat avec X »), avec désinscription possible.
+-   **ADM-11** **Création des producteurs** par l'administrateur (formulaire de REF-01), puis attribution à un référent (ADM-03). Le référent ne crée pas de producteur.
 
 ## 9. Règles de gestion des distributions
 
@@ -289,7 +293,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 
 ## 12. Exigences non fonctionnelles
 
--   **NF-01** **~~Mobile~~PC d'abord**  : la plupart des adhérents utiliseront un ~~téléphone~~PC.
+-   **NF-01** **Ordinateur d'abord** : la plupart des adhérents utiliseront un ordinateur. Chaque écran reste utilisable sur téléphone.
 -   **NF-02** **Simplicité** : chaque rôle ne voit que ses menus. Libellés en français courant, sans jargon technique.
 -   **NF-03** **Accessibilité** : contrastes, textes alternatifs, navigation au clavier (objectif : bonnes pratiques RGAA).
 -   **NF-04** **RGPD** : l'AMAP est responsable du traitement et Infomaniak est sous-traitant. Les données sont hébergées en Suisse. Il faut une politique de confidentialité, un consentement pour le partage du téléphone, la possibilité de supprimer son compte, et ne collecter que les données nécessaires. Pas de traceur publicitaire.
@@ -320,7 +324,7 @@ Les rôles se cumulent : un référent est aussi adhérent, et un administrateur
 -   **EVO-04** Blog et recettes.
 -   **EVO-05** Paiement en ligne des contrats (si un jour souhaité).
 -   **EVO-06** Liste d'attente pour les contrats complets.
--   **EVO-07** Import dans l'agenda du téléphone des dates de distributions des contrats et des commandes groupées avec date/heure de distribution - nom et téléphone du responsable de distribution - contenu du panier à récupérer. Notification à J-1 et H-1.
+-   **EVO-07** Import dans l'agenda du téléphone des dates de distributions des contrats et des commandes groupées avec date/heure de distribution - nom et téléphone du responsable de distribution - contenu du panier à récupérer. Notification à J-1 et H-1. Précisions attendues (Q-17).
 
 ## 16. Points à préciser
 
@@ -329,12 +333,17 @@ Le responsable fonctionnel les tranche avec l'association. La réponse est alors
 -   **Q-01** Le producteur modifie-t-il lui-même sa fiche et ses produits, ou passe-t-il toujours par son référent ? (ROL-10, PRO-04)
 -   **Q-02** Plusieurs référents peuvent-ils gérer un même producteur ? (ROL-17)
 -   **Q-03** ~~Que recouvrent les produits « Engagement de 50 € / 100 € / 1000 € pour l'année » de la boutique actuelle : un crédit à utiliser, ou un contrat au montant ?~~ Tranché le 16/11/2026 : les deux. Un montant peut se proposer comme un produit (REF-22), et servir de crédit pour des commandes liées (ADH-26, REF-24).
--   **Q-11** L'annonce d'ouverture d'un contrat va-t-elle par défaut à tous les adhérents, ou seulement à ceux qui ont un contrat en cours ? Le site permet les deux (REF-27).
--   **Q-12** Pour les commandes liées à un engagement, les adhérents non engagés doivent-ils aussi recevoir l'e-mail d'ouverture ? Aujourd'hui, seuls les engagés le reçoivent ; les autres voient la commande dans leur espace. (MEL-12)
 -   **Q-04** Les contrats ont-ils tous les mêmes fréquences (toutes / 1 sur 2), ou faut-il des choix de dates libres ? (ADH-07)
 -   **Q-05** Après la clôture des souscriptions, l'adhérent peut-il encore modifier son contrat ? (ADH-10)
 -   **Q-06** Faut-il gérer les livraisons hors distribution AMAP (autre lieu ou autre jour) dès la V1 ? (DIS-02)
 -   **Q-07** Qui envoie les e-mails groupés : uniquement l'admin, ou aussi les référents ? (ROL-16, ADM-10)
 -   **Q-08** Permanences : confirmez-vous le fonctionnement « 3 vœux, puis l'AMAP en retient 1 ou 2 » ? Qui fait cette sélection ? (ADH-17)
 -   **Q-09** Les prix doivent-ils être visibles publiquement sur les fiches producteurs ? (PUB-04)
--   **Q-10** Formulation pour le « visiteur » dans le champ « Je suis ». (CON-01)
+-   **Q-10** Le champ « Je suis » est-il utile ? Si oui, quelle formulation pour le visiteur ? (CON-01)
+-   **Q-11** L'annonce d'ouverture d'un contrat va-t-elle par défaut à tous les adhérents, ou seulement à ceux qui ont un contrat en cours ? Le site permet les deux (REF-27).
+-   **Q-12** Pour les commandes liées à un engagement, les adhérents non engagés doivent-ils aussi recevoir l'e-mail d'ouverture ? Aujourd'hui, seuls les engagés le reçoivent ; les autres voient la commande dans leur espace. (MEL-12)
+-   **Q-13** Gestion des inscriptions au fil de l'eau : calcul des tarifs selon le nombre de distributions restantes, mise à jour des documents, délai pour les producteurs avant la première distribution.
+-   **Q-14** Le formulaire de contact doit-il servir seulement aux visiteurs, les adhérents et les producteurs passant par « Échanges entre adhérents » ? (CON-04, ADH-23)
+-   **Q-15** Qui accède aux documents de distribution (récapitulatifs, feuilles d'émargement) : producteur, référent, responsable de distribution, administrateur ? (REF-19, PRO-06, §10)
+-   **Q-16** Le processus de pointage est à revoir : faut-il les deux étapes « reçu » puis « encaissé », et qui pointe quoi ? (ADH-22, REF-18, PRO-03)
+-   **Q-17** EVO-07 : l'agenda de qui (adhérent, producteur, responsable) ? Qu'est-ce qui manque par rapport à « Mon calendrier » ? Faut-il aussi un PDF ?
