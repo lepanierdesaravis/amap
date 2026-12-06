@@ -1,6 +1,6 @@
 # Suivi de conformité au cahier des charges
 
-*État au 16/11/2026, sur le prototype (commit `ad05ad9`, plus les retours du 16/11/2026 : CON-04, ADH-23 à ADH-26, REF-20 à REF-27, PRO-05, MEL-11 à MEL-13). Il est établi en relisant le code et les tests, pas encore par une recette complète.*
+*État au 06/12/2026, au regard du cahier des charges v1.3 (relecture de Laurent Hermant). Prototype : commit `ad05ad9`, plus les retours du 16/11/2026 : CON-04, ADH-23 à ADH-26, REF-20 à REF-27, PRO-05, MEL-11 à MEL-13). Il est établi en relisant le code et les tests, pas encore par une recette complète.*
 
 Ce tableau dit, pour chaque exigence du [cahier des charges](02-cahier-des-charges.md), si le site la remplit. On le met à jour à chaque modification du cahier des charges et à chaque fonctionnalité fusionnée.
 
@@ -15,7 +15,7 @@ La colonne **Ticket** reçoit le numéro du ticket GitHub (`#12`) quand quelqu'u
 
 ## Résumé
 
-Sur 137 exigences : **75 faites**, **37 partielles**, **20 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
+Sur 139 exigences : **70 faites**, **43 partielles**, **21 à faire**, **5 en attente**. Les évolutions futures (EVO) ne sont pas comptées.
 
 Ce qui manque surtout :
 - **Les permanences** : inscription, équipes, échanges, rappels, planning (ADH-17 à ADH-21, DOC-07, MEL-07). C'est le plus gros bloc, prévu en phase 2.
@@ -25,6 +25,7 @@ Ce qui manque surtout :
 - **L'adhésion en ligne** avec HelloAsso (ADH-04, PUB-06).
 - **L'administration** : e-mails groupés, modération et journal, paramètres à l'écran (ADM-04, ADM-09, ADM-10).
 - **L'exploitation** : sauvegardes, déploiement automatique, licence (NF-06, NF-07, GIT-02).
+- **La relecture du 06/12/2026** : espace producteur dans le back-office et pointage commun avec le référent (PRO-03, PRO-06, REF-18), création des producteurs par l'administrateur (ADM-11, ROL-10), icônes des aliments courants (REF-20), producteurs exonérés de cotisation (ADH-04).
 
 ## 3. Rôles et droits
 
@@ -38,15 +39,15 @@ Ce qui manque surtout :
 | ROL-06 | S'inscrire aux permanences | ❌ | Les permanences n'existent pas encore (ADH-17 à ADH-21) | |
 | ROL-07 | Voir le pointage de ses paiements | ✅ | `/mon-espace/paiements`, en lecture seule | |
 | ROL-08 | Récapitulatifs (producteur, référent) | ✅ | Espace producteur et back-office | |
-| ROL-09 | Pointer les paiements | ✅ | Producteur : ses échéances seulement (`InstallmentPolicy`) | |
-| ROL-10 | Fiche producteur | ✅ | Référent et admin. Le producteur passe par son référent (choix du 15/11/2026, voir Q-01) | |
+| ROL-09 | Pointer les paiements | 🟡 | Producteur : ses échéances seulement. Le référent peut encore pointer les virements (v1.3 : réservés au producteur) | |
+| ROL-10 | Fiche producteur | 🟡 | Référent et admin. Le producteur passe par son référent (choix du 15/11/2026, voir Q-01). Le référent peut encore créer un producteur (v1.3 : l'administrateur seulement, ADM-11) | |
 | ROL-11 | Commandes groupées | ✅ | Référent : les siennes (`GroupPurchasePolicy`) | |
 | ROL-12 | Inscrire un adhérent à une permanence | ❌ | Dépend des permanences | |
 | ROL-13 | Gérer les distributions et leur clôture | ✅ | Le référent consulte, seul l'admin modifie (`DistributionPolicy`) | |
 | ROL-14 | Modifier les pages d'information | ✅ | Back-office « Pages », admin seulement | |
 | ROL-15 | Comptes, rôles, modération, paramètres | 🟡 | Comptes et rôles : oui. Modération et paramètres : voir ADM-04 et ADM-09 | |
 | ROL-16 | E-mails groupés | ❌ | Voir ADM-10 et Q-07 | |
-| ROL-17 | Référent des producteurs qu'il a créés ou qui lui sont attribués | 🟡 | Le créateur devient référent. Pas de réattribution, et un seul référent par producteur (Q-02) | |
+| ROL-17 | Référent des producteurs qui lui sont attribués | 🟡 | Le référent ne voit que ses producteurs. Le créateur devient référent ; pas de réattribution, un seul référent par producteur (Q-02) | |
 
 ## 4. Partie publique
 
@@ -72,7 +73,7 @@ Ce qui manque surtout :
 | ADH-01 | Tableau de bord | 🟡 | Prochaine distribution, commandes, échéances, alerte si l'adhésion n'est pas réglée. Pas de permanence ni de rappel de renouvellement | |
 | ADH-02 | Création de compte, validation e-mail, mot de passe oublié | 🟡 | La validation de l'adresse e-mail manque | |
 | ADH-03 | Profil et consentement téléphone | ✅ | | |
-| ADH-04 | Adhésion annuelle | 🟡 | Montant paramétrable et pointage par l'admin. Pas de HelloAsso ; l'adhérent ne peut pas déclarer son mode de paiement | |
+| ADH-04 | Adhésion annuelle | 🟡 | Montant paramétrable et pointage par l'admin. Pas de HelloAsso ; l'adhérent ne peut pas déclarer son mode de paiement. Producteurs exonérés de cotisation : à faire | |
 | ADH-05 | Commandes réservées aux adhérents à jour | ✅ | Test `il_faut_une_adhesion_reglee_et_une_offre_ouverte` | |
 | ADH-06 | Liste des offres de contrat ouvertes | ✅ | `/mon-espace/contrats` | |
 | ADH-07 | Quantité, fréquence, calendrier en direct | ✅ | Toutes, 1 sur 2 (série A/B), dates au choix. Test `la_frequence_choisit_les_dates_de_livraison` | |
@@ -104,7 +105,7 @@ Ce qui manque surtout :
 | REF-02 | Fiche publique générée | ✅ | | |
 | REF-03 | Inviter le producteur à créer son compte | 🟡 | On rattache un compte existant. Pas d'e-mail d'invitation | |
 | REF-04 | Produits, duplication | ✅ | | |
-| REF-20 | Banque d'icônes, couleur, type de produit | ✅ | 76 icônes (game-icons.net, CC BY 3.0) dans `config/icones.php`, 10 couleurs, le sélecteur suit la couleur choisie. Une icône dans une couleur par producteur. Test `le_referent_choisit_une_icone_libre…` | |
+| REF-20 | Banque d'icônes, couleur, type de produit | 🟡 | 76 icônes (game-icons.net, CC BY 3.0) dans `config/icones.php`, 10 couleurs, le sélecteur suit la couleur choisie. Une icône dans une couleur par producteur. Test `le_referent_choisit_une_icone_libre…`. Manquent les aliments courants (pain, viennoiseries, huile…) et les icônes des produits importés (croissant…) dans le sélecteur | |
 | REF-21 | Photo du produit | ✅ | Fiche producteur et souscription. Le calendrier garde l'icône | |
 | REF-22 | Montants d'engagement | ✅ | Produit « montant » : le prix vaut pour la saison. Test `un_montant_d_engagement_vaut_pour_la_saison` | |
 | REF-05 | Période et distributions de l'offre | ✅ | Calculées d'après la présence du producteur | |
@@ -125,7 +126,7 @@ Ce qui manque surtout :
 | REF-16 | Dupliquer une commande groupée | ✅ | | |
 | REF-24 | Commande liée à un engagement, répétée | ✅ | Action « Répéter à chaque distribution », mêmes horaires. Test `une_commande_se_repete…` | |
 | REF-17 | Listes, filtres, export Excel | 🟡 | Listes et filtres : oui. Export Excel : non | |
-| REF-18 | Outil de pointage | ✅ | Reçu, encaissé, n° de chèque, pointage groupé | |
+| REF-18 | Outil de pointage | 🟡 | Reçu, encaissé, n° de chèque, pointage groupé, recherche et filtres. Pas encore commun avec le producteur ; virements pointables par le référent | |
 | REF-19 | Documents de distribution | ✅ | Récapitulatif et émargement en PDF | |
 
 ## 7. Espace producteur
@@ -134,24 +135,26 @@ Ce qui manque surtout :
 |----|----------|------|-----------|--------|
 | PRO-01 | Calendrier et quantités à préparer | ✅ | Les 6 prochaines distributions | |
 | PRO-02 | Récapitulatif en ligne, PDF, Excel, e-mail | 🟡 | En ligne, PDF et e-mail : oui. Excel : non | |
-| PRO-03 | Pointage de ses paiements | ✅ | | |
+| PRO-03 | Pointage de ses paiements | 🟡 | Page à part dans l'espace producteur, sans filtres ; pas le même outil que le référent (REF-18) | |
 | PRO-04 | Modifier sa fiche (à décider) | ⏸ | Q-01 : pour l'instant, il passe par son référent | |
 | PRO-05 | Liste de ses adhérents engagés | ✅ | Si le référent l'autorise (REF-23) | |
+| PRO-06 | Espace producteur dans le back-office | ❌ | Espace producteur sur le site, à côté de l'espace adhérent ; feuilles d'émargement proposées | |
 
 ## 8. Administration
 
 | N° | Exigence | État | Remarques | Ticket |
 |----|----------|------|-----------|--------|
 | ADM-01 | Accès complet | ✅ | Test `l_administrateur_a_tous_les_droits` | |
-| ADM-02 | Pages modifiables par blocs | 🟡 | Éditeur de texte riche, pas de blocs (image, bouton, encadré) | |
+| ADM-02 | Pages : création, emplacement, blocs | 🟡 | Éditeur de texte riche sur les pages existantes. Pas de création de page, pas de choix de l'emplacement, pas d'images ni de blocs | |
 | ADM-03 | Comptes, rôles, référents, désactivation | 🟡 | Création et rôles : oui. Ni réattribution d'un référent, ni désactivation | |
 | ADM-04 | Modération et journal des modifications | ❌ | | |
 | ADM-05 | Calendrier annuel des distributions | ✅ | Bouton « Générer le calendrier », puis ajustements | |
 | ADM-06 | Clôture et envoi des récapitulatifs | ✅ | Action « Clôturer et envoyer les récapitulatifs » | |
 | ADM-07 | Vue d'ensemble des « magasins » | ✅ | Deux listes (offres, commandes groupées) avec leur état | |
-| ADM-08 | Adhésions : liste, pointage, export | 🟡 | Liste et pointage dans la fiche du compte. Pas d'export | |
+| ADM-08 | Adhésions : liste, pointage, export | 🟡 | Liste et pointage dans la fiche du compte, montant saisi en centimes (à passer en euros). Pas d'export | |
 | ADM-09 | Paramètres de l'AMAP | 🟡 | Dans `config/amap.php` (modifiable par un développeur), pas à l'écran. Logo et couleurs sont dans le thème | |
 | ADM-10 | E-mails groupés | ❌ | Q-07 | |
+| ADM-11 | Création des producteurs par l'administrateur | 🟡 | L'administrateur peut créer un producteur, mais le référent aussi | |
 
 ## 9. Distributions
 
@@ -237,6 +240,11 @@ EVO-01 à EVO-07 : ⏸ hors V1.
 | Q-07 | Qui envoie les e-mails groupés ? | Ouvert | Fonction absente |
 | Q-08 | Permanences « 3 vœux » : qui sélectionne ? | Ouvert | Fonction absente |
 | Q-09 | Prix visibles publiquement ? | Ouvert | Visibles |
-| Q-10 | Formulation « Je suis » | Ouvert | « Je découvre l'AMAP » |
+| Q-10 | Champ « Je suis » : utile ? formulation ? | Ouvert | « Je découvre l'AMAP » |
 | Q-11 | Annonce d'un contrat : à qui par défaut ? | Ouvert | Au choix du référent, pour chaque offre |
 | Q-12 | Commandes liées : prévenir aussi les non-engagés ? | Ouvert | Seuls les engagés reçoivent l'e-mail |
+| Q-13 | Inscriptions en cours de saison (au fil de l'eau) ? | Ouvert | Souscription possible jusqu'à la clôture de l'offre, au prix de toutes ses distributions |
+| Q-14 | Contact réservé aux visiteurs, « Échanges » pour les adhérents ? | Ouvert | Formulaire ouvert à tous, lien vers « Échanges » pour les adhérents (CON-04) |
+| Q-15 | Qui accède aux documents de distribution ? | Ouvert | Producteur : récapitulatif. Référent et admin : récapitulatif et émargement |
+| Q-16 | Processus de pointage à revoir | Ouvert | Attendu → reçu → encaissé |
+| Q-17 | EVO-07 : précisions | Ouvert | Hors V1 |
