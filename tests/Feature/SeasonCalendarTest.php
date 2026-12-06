@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PaymentMethod;
+use App\Models\Contract;
 use App\Models\Delivery;
 use App\Models\Distribution;
 use App\Models\Producer;
@@ -49,5 +51,36 @@ class SeasonCalendarTest extends TestCase
         $this->assertSame(['carotte', 'orange'], $maraicher->fresh()->calendarIcon());
         $this->assertSame(['carotte', 'vert'], $fromager->fresh()->calendarIcon());
         $this->assertStringContainsString('1 × Œufs', $html);
+    }
+
+    #[Test]
+    public function un_engagement_en_montant_montre_les_commandes_a_passer(): void
+    {
+        $this->setUpRoles();
+        $member = $this->member();
+        $boulangerie = $this->producer(attributes: ['name' => 'La Boulangerie']);
+        $engagement = $boulangerie->products()->create(['name' => 'Engagement de 50 €', 'unit' => 'engagement', 'price_cents' => 5000, 'is_amount' => true, 'icon' => 'pieces', 'icon_color' => 'miel', 'sort' => 0]);
+        $boulangerie->products()->create(['name' => 'Meule', 'unit' => 'kg', 'price_cents' => 615, 'icon' => 'pain', 'icon_color' => 'miel', 'sort' => 1]);
+        [$commandee, $a_commander] = $this->distributions($boulangerie, 2)->all();
+        $offer = $this->contractOffer($boulangerie, ['frequencies' => [], 'starts_on' => now(), 'ends_on' => now()->addYear()]);
+
+        $contract = Contract::create(['user_id' => $member->id, 'contract_offer_id' => $offer->id, 'installments' => 1, 'payment_method' => PaymentMethod::Cheque, 'total_cents' => 5000, 'validated_at' => now()]);
+        $contract->lines()->create(['product_id' => $engagement->id, 'quantity' => 1, 'frequency' => 'dates-choisies', 'distribution_ids' => [], 'unit_price_cents' => 5000, 'is_amount' => true]);
+        $this->deliver($member, $commandee, $boulangerie, 'Meule', 'pain');
+
+        // La pastille du producteur est celle du pain, pas celle des pièces de l'engagement.
+        $this->assertSame(['pain', 'miel'], $boulangerie->fresh()->calendarIcon());
+
+        $this->actingAs($member)->get('/mon-espace/calendrier')->assertOk()
+            ->assertSee('1 × Meule')
+            ->assertSeeInOrder(['id="distribution-'.$a_commander->id.'"', 'À commander dans les commandes groupées'], false);
+    }
+
+    #[Test]
+    public function adherer_devient_commander_une_fois_connecte(): void
+    {
+        $this->setUpRoles();
+        $this->get('/producteurs')->assertSee('Adhérer')->assertDontSee('>Commander<', false);
+        $this->actingAs($this->member())->get('/producteurs')->assertSee('Commander')->assertDontSee('>Adhérer<', false);
     }
 }

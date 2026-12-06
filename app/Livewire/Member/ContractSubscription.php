@@ -143,7 +143,7 @@ class ContractSubscription extends Component
             ->whereNot(fn ($q) => $q->where('source_type', (new ContractLine)->getMorphClass())->whereIn('source_id', $currentLines))
             ->get();
 
-        return SeasonCalendar::entriesFromDeliveries($deliveries);
+        return SeasonCalendar::withCommitments(SeasonCalendar::entriesFromDeliveries($deliveries), auth()->user(), exceptOfferId: $this->offer->id);
     }
 
     /** @return array<int, list<array>> */
@@ -153,6 +153,11 @@ class ContractSubscription extends Component
         $entries = $this->otherEntries;
         foreach ($this->offer->products as $product) {
             $quantity = $this->lines[$product->id]['quantity'];
+            // Montant sans dates : une commande groupée à passer à chaque distribution du producteur.
+            if ($product->is_amount && $quantity > 0 && $this->offer->allowedFrequencies() === []) {
+                $upcoming = $this->distributions->filter(fn ($d) => $d->date->gte(today()))->pluck('id');
+                $entries = SeasonCalendar::addPending($entries, $this->offer->producer, $upcoming, current: true);
+            }
             foreach ($this->selectedDates[$product->id] as $id) {
                 $entries[$id] ??= [];
                 array_unshift($entries[$id], SeasonCalendar::entry(

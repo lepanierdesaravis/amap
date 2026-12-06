@@ -70,7 +70,7 @@
                                         'opacity-50' => $cell['past']])>
                                 <span class="min-w-4 px-0.5 leading-none">{{ $cell['day'] }}</span>
                                 @foreach ($groups as $g)
-                                    <span class="relative inline-flex" aria-hidden="true">
+                                    <span @class(['relative inline-flex', 'opacity-40' => $g['pending']]) aria-hidden="true">
                                         <x-icone :icon="$g['icon']" :color="$g['color']" :size="$g['current'] || ! $compact ? '1.5rem' : '1.15rem'" />
                                         @if (count($g['items']) > 1)
                                             <span class="absolute -right-1 -bottom-1 min-w-3 rounded-full bg-white px-0.5 text-center text-[9px] leading-3 text-brun ring-1 ring-brun/20">{{ count($g['items']) }}</span>
@@ -85,7 +85,7 @@
                                                 <li>
                                                     <p class="flex items-center gap-2">
                                                         <x-icone :icon="$g['icon']" :color="$g['color']" size="1.4rem" />
-                                                        <span><strong>{{ $g['producer'] }}</strong>@if ($compact && ! $g['current'])<span class="text-white/70"> · déjà commandé</span>@endif</span>
+                                                        <span><strong>{{ $g['producer'] }}</strong>@if ($g['pending'])<span class="text-white/70"> · à commander</span>@elseif ($compact && ! $g['current'])<span class="text-white/70"> · déjà commandé</span>@endif</span>
                                                     </p>
                                                     <ul class="mt-1 ml-8 space-y-0.5">
                                                         @foreach ($g['items'] as $e)

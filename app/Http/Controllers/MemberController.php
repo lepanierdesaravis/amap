@@ -8,6 +8,7 @@ use App\Models\GroupPurchase;
 use App\Services\SeasonCalendar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class MemberController extends Controller
@@ -62,19 +63,24 @@ class MemberController extends Controller
             ->whereHas('distribution', fn ($q) => $q->whereDate('date', '>=', today()->subMonth()))
             ->get();
 
-        // Vue d'ensemble : du mois en cours à la dernière livraison prévue (un an au plus).
+        // Livraisons prévues, plus les commandes à passer pour les engagements en montant (ADH-26).
+        $entries = SeasonCalendar::withCommitments(SeasonCalendar::entriesFromDeliveries($deliveries, current: true), $request->user());
+
+        // Vue d'ensemble : du mois en cours à la dernière date prévue (un an au plus).
         $from = today()->startOfMonth();
-        $last = $deliveries->max(fn ($d) => $d->distribution->date);
-        $to = $last ? min($last, today()->addMonths(11)->endOfMonth()) : today()->addMonths(2)->endOfMonth();
+        $last = $entries ? Distribution::whereIn('id', array_keys($entries))->max('date') : null;
+        $to = $last ? min(Carbon::parse($last), today()->addMonths(11)->endOfMonth()) : today()->addMonths(2)->endOfMonth();
 
         // La liste couvre au moins toutes les dates du calendrier : un clic sur une date y mène.
         $distributions = Distribution::whereDate('date', '>=', today()->subMonth())->orderBy('date')->get()
             ->filter(fn (Distribution $d, int $i) => $i < 30 || $d->date->lte($to))->values();
-        $entries = SeasonCalendar::entriesFromDeliveries($deliveries, current: true);
 
         return view('member.calendar', [
             'distributions' => $distributions,
-            'byDistribution' => $deliveries->groupBy('distribution_id'),
+            'entries' => $entries,
+            // Commandes groupées ouvertes, pour le lien « Commander » des engagements en montant.
+            'openPurchases' => GroupPurchase::open()->with('producer')->get()
+                ->keyBy(fn (GroupPurchase $p) => $p->distribution_id.'|'.$p->producer?->name),
             'months' => $calendar->months($from, $to, Distribution::whereBetween('date', [$from, $to])->get(), $entries),
             'legend' => $calendar->legend($entries),
         ]);

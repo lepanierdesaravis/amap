@@ -27,21 +27,42 @@
         <h2 class="mt-10 text-xl font-bold">Date par date</h2>
         <ol class="mt-4 space-y-3">
             @foreach ($distributions as $d)
-                @php($items = $byDistribution->get($d->id, collect()))
+                @php($groups = \App\Services\SeasonCalendar::byProducer($entries[$d->id] ?? []))
                 @php($past = $d->date->isPast() && ! $d->date->isToday())
-                <li id="distribution-{{ $d->id }}" @class(['card flex scroll-mt-24 gap-4 target:ring-4 target:ring-miel', 'opacity-50' => $past, 'ring-2 ring-vert' => $items->isNotEmpty() && ! $past])>
-                    <div @class(['w-16 shrink-0 rounded-xl text-center', 'bg-vert text-white' => $items->isNotEmpty(), 'bg-creme text-doux' => $items->isEmpty()])>
+                <li id="distribution-{{ $d->id }}" @class(['card flex scroll-mt-24 gap-4 target:ring-4 target:ring-miel', 'opacity-50' => $past, 'ring-2 ring-vert' => $groups && ! $past])>
+                    <div @class(['w-16 shrink-0 self-start rounded-xl text-center', 'bg-vert text-white' => $groups, 'bg-creme text-doux' => ! $groups])>
                         <p class="pt-1 text-xs uppercase">{{ $d->date->translatedFormat('D') }}</p>
                         <p class="text-3xl leading-none font-extrabold">{{ $d->date->day }}</p>
                         <p class="pb-1 text-xs">{{ $d->date->translatedFormat('M') }}</p>
                     </div>
-                    <div class="flex-1">
-                        @if ($items->isEmpty())
+                    <div class="min-w-0 flex-1">
+                        @if (! $groups)
                             <p class="pt-3 text-doux">Pas de panier pour moi.</p>
                         @else
-                            <ul class="flex flex-wrap gap-2">
-                                @foreach ($items as $item)
-                                    <li class="rounded-xl bg-vert-clair px-3 py-1.5 text-sm"><x-icone :icon="$item->icon" :color="$item->icon_color" size="1.5rem" class="mr-1 align-middle" /> <strong>{{ $item->quantity }} × {{ $item->label }}</strong> <span class="text-doux">· {{ $item->producer->name }}</span></li>
+                            {{-- Un bloc par producteur : ce que je récupère auprès de chacun. --}}
+                            <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($groups as $g)
+                                    <li @class(['rounded-xl px-3 py-2', 'bg-vert-clair' => ! $g['pending'], 'border border-dashed border-miel bg-white' => $g['pending']])>
+                                        <p class="flex items-center gap-2 font-bold">
+                                            <x-icone :icon="$g['icon']" :color="$g['color']" size="1.6rem" :class="$g['pending'] ? 'opacity-50' : ''" />
+                                            {{ $g['producer'] }}
+                                        </p>
+                                        @if ($g['pending'])
+                                            @php($purchase = $openPurchases->get($d->id.'|'.$g['producer']))
+                                            <p class="mt-1 ml-8 text-sm text-doux">
+                                                À commander dans les commandes groupées.
+                                                @if ($purchase)
+                                                    <a href="{{ route('espace.commandes-groupees.show', $purchase) }}" class="font-bold text-vert">Commander →</a>
+                                                @endif
+                                            </p>
+                                        @else
+                                            <ul class="mt-1 ml-8 space-y-0.5 text-sm">
+                                                @foreach ($g['items'] as $e)
+                                                    <li class="flex items-center gap-1.5"><x-icone :icon="$e['icon']" :color="$e['color']" size="1.1rem" /> {{ $e['label'] }}</li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </li>
                                 @endforeach
                             </ul>
                         @endif

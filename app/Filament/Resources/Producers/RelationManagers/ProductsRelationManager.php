@@ -23,7 +23,6 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 
 class ProductsRelationManager extends RelationManager
 {
@@ -48,18 +47,13 @@ class ProductsRelationManager extends RelationManager
                     ->hidden(fn (Get $get) => $get('is_amount'))->dehydrateStateUsing(fn ($state, Get $get) => $get('is_amount') ? 'engagement' : $state),
 
                 Section::make('Icône dans le calendrier')
-                    ->description('Chaque produit a sa propre icône. Choisissez une couleur pour distinguer deux producteurs : une chèvre noire, une chèvre blanche…')
-                    ->columns(2)->columnSpanFull()
+                    ->description('Choisissez le type de produit pour voir toutes ses icônes, ou tapez pour chercher. Une couleur distingue deux producteurs : une chèvre noire, une chèvre blanche…')
+                    ->columns(3)->columnSpanFull()
                     ->schema([
                         Select::make('icon_color')->label('Couleur')->options(Icons::colorOptions())->allowHtml()
                             ->default('vert')->required()->live(),
-                        Select::make('icon')->label('Icône')->searchable()->allowHtml()->required()->live()
-                            ->options(Icons::groupedOptions())
-                            ->extraAttributes(fn (Get $get) => ['style' => Icons::cssVariables($get('icon_color'))])
-                            ->getSearchResultsUsing(fn (string $search) => collect(Icons::groupedOptions())
-                                ->flatMap(fn ($icons) => $icons)
-                                ->filter(fn ($html, $key) => str_contains(Str::lower(Str::ascii(Icons::label($key))), Str::lower(Str::ascii($search))))
-                                ->all())
+                        Fields::iconCategory(default: fn () => $this->getOwnerRecord()->product_types[0] ?? null),
+                        Fields::icon()->required()
                             ->helperText(fn (Get $get, ?Product $record) => self::usedColorsHint($get('icon'), $record))
                             ->rule(fn (Get $get, ?Product $record) => function (string $attribute, $value, \Closure $fail) use ($get, $record) {
                                 $taken = self::takenBy($value, $get('icon_color'), $record);
@@ -67,7 +61,7 @@ class ProductsRelationManager extends RelationManager
                                     $fail("Cette icône est déjà utilisée dans cette couleur par {$taken->producer->name} ({$taken->name}). Choisissez une autre couleur.");
                                 }
                             }),
-                        TextInput::make('category_label')->label('Type de produit (légende du calendrier)')
+                        TextInput::make('category_label')->label('Libellé dans la légende du calendrier')
                             ->placeholder('Fromage de chèvre')->maxLength(60)->columnSpanFull(),
                         Placeholder::make('apercu')->label('Aperçu')
                             ->content(fn (Get $get) => new HtmlString(Icons::badge($get('icon'), $get('icon_color'), '3rem'))),
@@ -97,7 +91,7 @@ class ProductsRelationManager extends RelationManager
     private static function usedColorsHint(?string $icon, ?Product $record): ?string
     {
         if (! $icon) {
-            return 'Tapez pour chercher : chèvre, pain, pomme…';
+            return 'Ou tapez pour chercher : chèvre, pain, pomme…';
         }
         $used = Product::with('producer')->where('icon', $icon)
             ->when($record?->producer_id, fn ($q, $producerId) => $q->where('producer_id', '!=', $producerId))
@@ -113,8 +107,11 @@ class ProductsRelationManager extends RelationManager
             ->reorderable('sort')
             ->defaultSort('sort')
             ->columns([
-                TextColumn::make('icon')->label('')->html()
-                    ->formatStateUsing(fn (Product $p) => $p->photo ? '<img src="'.e($p->photoUrl()).'" style="width:2.5rem;height:2.5rem;border-radius:9999px;object-fit:cover" alt="">' : $p->iconBadge('2.5rem')),
+                TextColumn::make('icon')->label('Icône')->grow(false)->width('7rem')
+                    // L'icône du calendrier, et la photo à côté quand il y en a une.
+                    ->formatStateUsing(fn (Product $p) => new HtmlString('<span style="display:inline-flex;gap:.4rem;align-items:center;white-space:nowrap">'.$p->iconBadge('2.5rem')
+                        .($p->photo ? '<img src="'.e($p->photoUrl()).'" style="width:2.5rem;height:2.5rem;border-radius:9999px;object-fit:cover" alt="">' : '').'</span>'))
+                    ->tooltip(fn (Product $p) => Icons::label($p->icon)),
                 TextColumn::make('name')->label('Produit')->searchable()->description(fn (Product $p) => $p->description),
                 TextColumn::make('price_cents')->label('Prix')->money('EUR', divideBy: 100, locale: 'fr')
                     ->description(fn (Product $p) => $p->is_amount ? 'pour la saison' : 'par '.$p->unit),
@@ -125,10 +122,10 @@ class ProductsRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('dupliquer')->label('Dupliquer')->icon('heroicon-o-document-duplicate')->color('gray')
+                Action::make('dupliquer')->label('Dupliquer')->icon('heroicon-o-document-duplicate')->color('gray')->iconButton()->tooltip('Dupliquer')
                     // La copie garde l'icône du même producteur : la règle d'unicité ne s'applique qu'entre producteurs.
                     ->action(fn (Product $record) => $record->replicate()->fill(['name' => $record->name.' (copie)'])->save()),
-                DeleteAction::make(),
+                DeleteAction::make()->iconButton()->tooltip('Supprimer'),
             ]);
     }
 }

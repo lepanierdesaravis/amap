@@ -52,7 +52,7 @@ class ProducerResource extends Resource
     /** Un référent ne voit que les producteurs qui lui sont attribués (ROL-17). */
     public static function getEloquentQuery(): Builder
     {
-        return Fields::scopeProducers(parent::getEloquentQuery()->with('referents'));
+        return Fields::scopeProducers(parent::getEloquentQuery()->with(['referents', 'products']));
     }
 
     public static function getRelations(): array

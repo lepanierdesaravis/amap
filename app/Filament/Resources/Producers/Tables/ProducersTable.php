@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Producers\Tables;
 use App\Enums\Participation;
 use App\Models\Producer;
 use App\Models\User;
+use App\Support\Icons;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
@@ -14,6 +15,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class ProducersTable
 {
@@ -23,6 +25,10 @@ class ProducersTable
             ->defaultSort('name')
             ->columns([
                 ImageColumn::make('cover_photo')->label('')->disk('public')->square()->imageSize(48),
+                // Pastille du producteur dans le calendrier des adhérents.
+                TextColumn::make('icon')->label('Icône')->alignCenter()
+                    ->state(fn (Producer $p) => new HtmlString(Icons::badge(...$p->calendarIcon(), size: '2.25rem')))
+                    ->tooltip(fn (Producer $p) => $p->icon ? 'Icône choisie sur la fiche' : 'Icône du premier produit'),
                 TextColumn::make('name')->label('Ferme')->searchable()->sortable()
                     ->description(fn (Producer $p) => $p->farmer_names),
                 TextColumn::make('city')->label('Commune')->sortable()->toggleable()->visibleFrom('2xl'),

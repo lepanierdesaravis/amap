@@ -20,11 +20,12 @@
                 <img src="{{ asset('images/logo-600.png') }}" alt="{{ config('amap.name') }}" class="h-14 w-auto">
             </a>
 
+            {{-- Une fois connecté, « Adhérer » devient « Commander » (offres de contrat ouvertes). --}}
             @php($nav = [
                 'amap' => "L'AMAP",
                 'producteurs.index' => 'Producteurs',
                 'calendrier' => 'Calendrier',
-                'adherer' => 'Adhérer',
+                ...(auth()->check() ? ['espace.contrats.index' => 'Commander'] : ['adherer' => 'Adhérer']),
                 'contact' => 'Contact',
             ])
             <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Navigation principale">

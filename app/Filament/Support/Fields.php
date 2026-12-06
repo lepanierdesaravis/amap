@@ -4,8 +4,12 @@ namespace App\Filament\Support;
 
 use App\Models\Distribution;
 use App\Models\Producer;
+use App\Support\Icons;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Champs réutilisés dans plusieurs formulaires du back-office. */
@@ -23,6 +27,37 @@ final class Fields
             ->dehydrateStateUsing(fn ($state) => (int) round((float) str_replace([',', ' '], ['.', ''], (string) $state) * 100))
             ->rule('regex:/^\d+([.,]\d{1,2})?$/')
             ->validationMessages(['regex' => 'Indiquez un montant, par exemple 12,50.']);
+    }
+
+    /**
+     * Type de produit pour filtrer les icônes : on choisit « Pain », la liste montre toutes les icônes
+     * de pain. Champ de formulaire seulement, non enregistré.
+     *
+     * @param  Closure(Get): ?string  $default  type proposé quand aucune icône n'est encore choisie
+     */
+    public static function iconCategory(string $iconField = 'icon', ?Closure $default = null): Select
+    {
+        return Select::make('icon_category')->label('Type de produit')
+            ->options(config('icones.categories'))
+            ->placeholder('Tous les types')
+            ->dehydrated(false)->live()
+            ->afterStateHydrated(fn (Select $component, Get $get) => $component->state(
+                Icons::category($get($iconField)) ?? ($default ? $default($get) : null)
+            ))
+            ->afterStateUpdated(fn (Set $set, Get $get, ?string $state) => $state && Icons::category($get($iconField)) !== $state
+                ? $set($iconField, null) : null);
+    }
+
+    /** Icône de la banque : toutes celles du type choisi, et la recherche dans toute la banque. */
+    public static function icon(string $name = 'icon', string $colorField = 'icon_color'): Select
+    {
+        return Select::make($name)->label('Icône')
+            ->allowHtml()->searchable()->live()
+            ->options(fn (Get $get) => Icons::optionsFor($get('icon_category')))
+            ->optionsLimit(200)
+            ->getSearchResultsUsing(fn (string $search) => Icons::search($search))
+            ->getOptionLabelUsing(fn (?string $value) => $value ? Icons::option($value) : null)
+            ->extraAttributes(fn (Get $get) => ['style' => Icons::cssVariables($get($colorField))]);
     }
 
     /** Liste des producteurs : tous pour l'administrateur, les siens pour un référent. */

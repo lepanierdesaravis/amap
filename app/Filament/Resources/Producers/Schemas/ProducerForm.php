@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Producers\Schemas;
 
 use App\Enums\Participation;
 use App\Enums\Role;
+use App\Filament\Support\Fields;
 use App\Models\Producer;
 use App\Models\User;
 use App\Support\Icons;
@@ -83,12 +84,11 @@ class ProducerForm
                 Section::make('Icône dans le calendrier')
                     ->description('Une pastille par producteur dans le calendrier des adhérents ; le détail des produits s\'affiche au survol. Sans choix, c\'est l\'icône du premier produit.')
                     ->columnSpan(2)
-                    ->columns(3)
+                    ->columns(4)
                     ->schema([
                         Select::make('icon_color')->label('Couleur')->options(Icons::colorOptions())->allowHtml()->placeholder('Par défaut')->live(),
-                        Select::make('icon')->label('Icône')->searchable()->allowHtml()->placeholder('Celle du premier produit')->live()
-                            ->options(Icons::groupedOptions())
-                            ->extraAttributes(fn (Get $get) => ['style' => Icons::cssVariables($get('icon_color'))]),
+                        Fields::iconCategory(default: fn (Get $get) => $get('product_types')[0] ?? null),
+                        Fields::icon()->placeholder('Celle du premier produit'),
                         Placeholder::make('apercu_icone')->label('Aperçu')
                             ->content(fn (Get $get, ?Producer $record) => new HtmlString(Icons::badge(
                                 ...($get('icon') ? [$get('icon'), $get('icon_color')] : ($record?->calendarIcon() ?? [null, null])), size: '2.5rem'))),

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * Banque d'icônes des produits (config/icones.php) : une icône de la banque et une couleur
@@ -67,10 +68,49 @@ final class Icons
     {
         $groups = [];
         foreach (config('icones.icons') as $key => [$label, $category]) {
-            $groups[config("icones.categories.$category", $category)][$key] = self::badge($key, null, '1.75rem', variable: true).' <span style="margin-left:.4rem">'.e($label).'</span>';
+            $groups[config("icones.categories.$category", $category)][$key] = self::option($key);
         }
 
         return $groups;
+    }
+
+    public static function category(?string $key): ?string
+    {
+        return config("icones.icons.$key.1");
+    }
+
+    /** Option du sélecteur : pastille et libellé. */
+    public static function option(string $key): string
+    {
+        return self::badge($key, null, '1.75rem', variable: true).' <span style="margin-left:.4rem">'.e(self::label($key)).'</span>';
+    }
+
+    /**
+     * Icônes d'une catégorie (type de produit), toutes affichées sans recherche.
+     *
+     * @return array<string, string>
+     */
+    public static function optionsFor(?string $category): array
+    {
+        return collect(config('icones.icons'))
+            ->filter(fn ($icon) => $category === null || $icon[1] === $category)
+            ->map(fn ($icon, $key) => self::option($key))
+            ->all();
+    }
+
+    /**
+     * Recherche dans toute la banque, quelle que soit la catégorie choisie.
+     *
+     * @return array<string, string>
+     */
+    public static function search(string $search): array
+    {
+        $search = Str::lower(Str::ascii($search));
+
+        return collect(config('icones.icons'))
+            ->filter(fn ($icon, $key) => str_contains(Str::lower(Str::ascii($icon[0])), $search))
+            ->map(fn ($icon, $key) => self::option($key))
+            ->all();
     }
 
     public static function cssVariables(?string $color): string

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Delivery;
 use App\Models\Distribution;
 use App\Models\Producer;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -16,18 +17,62 @@ class SeasonCalendar
 {
     /**
      * Une entrée par produit livré : icône, libellé, producteur.
-     * `current` distingue le contrat en cours de souscription (icône plus grande).
+     * `current` distingue le contrat en cours de souscription (icône plus grande),
+     * `pending` une commande liée à un engagement que l'adhérent n'a pas encore passée.
      *
-     * @return array{icon: ?string, color: ?string, label: string, producer: string, producer_icon: ?string, producer_color: ?string, current: bool}
+     * @return array{icon: ?string, color: ?string, label: string, producer: string, producer_icon: ?string, producer_color: ?string, current: bool, pending: bool}
      */
-    public static function entry(?string $icon, ?string $color, string $label, Producer $producer, bool $current = false): array
+    public static function entry(?string $icon, ?string $color, string $label, Producer $producer, bool $current = false, bool $pending = false): array
     {
         [$producerIcon, $producerColor] = $producer->calendarIcon();
 
         return [
             'icon' => $icon, 'color' => $color, 'label' => $label, 'producer' => $producer->name,
-            'producer_icon' => $producerIcon, 'producer_color' => $producerColor, 'current' => $current,
+            'producer_icon' => $producerIcon, 'producer_color' => $producerColor, 'current' => $current, 'pending' => $pending,
         ];
+    }
+
+    /**
+     * Engagement en montant (ADH-26) : à chaque distribution à venir du producteur, une pastille
+     * « à commander » tant que l'adhérent n'a rien commandé chez lui pour cette date.
+     *
+     * @param  array<int, list<array>>  $entries
+     * @param  iterable<int>  $distributionIds
+     * @return array<int, list<array>>
+     */
+    public static function addPending(array $entries, Producer $producer, iterable $distributionIds, bool $current = false): array
+    {
+        [$icon, $color] = $producer->calendarIcon();
+        foreach ($distributionIds as $id) {
+            if (! collect($entries[$id] ?? [])->contains('producer', $producer->name)) {
+                $entries[$id][] = self::entry($icon, $color, 'À commander (commande groupée)', $producer, $current, pending: true);
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Ajoute les commandes à passer pour les engagements en montant de l'adhérent
+     * (montant sans dates de livraison : ses livraisons viennent des commandes groupées liées).
+     *
+     * @param  array<int, list<array>>  $entries
+     * @return array<int, list<array>>
+     */
+    public static function withCommitments(array $entries, User $user, ?int $exceptOfferId = null): array
+    {
+        $contracts = $user->contracts()->with(['offer.producer.products', 'lines'])
+            ->when($exceptOfferId, fn ($q) => $q->where('contract_offer_id', '!=', $exceptOfferId))
+            ->get()
+            ->filter(fn ($c) => $c->offer->ends_on->gte(today())
+                && $c->lines->contains(fn ($l) => $l->is_amount && empty($l->distribution_ids)));
+
+        foreach ($contracts as $contract) {
+            $ids = $contract->offer->distributions()->filter(fn (Distribution $d) => $d->date->gte(today()))->pluck('id');
+            $entries = self::addPending($entries, $contract->offer->producer, $ids);
+        }
+
+        return $entries;
     }
 
     /**
@@ -35,7 +80,7 @@ class SeasonCalendar
      * le calendrier, le détail des articles dans l'infobulle. Le contrat en cours passe en premier.
      *
      * @param  list<array>  $entries
-     * @return list<array{producer: string, icon: ?string, color: ?string, current: bool, items: list<array>}>
+     * @return list<array{producer: string, icon: ?string, color: ?string, current: bool, pending: bool, items: list<array>}>
      */
     public static function byProducer(array $entries): array
     {
@@ -45,6 +90,7 @@ class SeasonCalendar
                 'icon' => $items->first()['producer_icon'],
                 'color' => $items->first()['producer_color'],
                 'current' => $items->contains('current', true),
+                'pending' => $items->every(fn ($e) => $e['pending'] ?? false),
                 'items' => $items->sortByDesc('current')->values()->all(),
             ])
             ->sortByDesc('current')->values()->all();

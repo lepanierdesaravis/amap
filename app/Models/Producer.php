@@ -132,7 +132,8 @@ class Producer extends Model
             return [$this->icon, $this->icon_color];
         }
 
-        $product = $this->products->first(fn (Product $p) => $p->icon !== null) ?? $this->products->first();
+        // Le pain de la boulangerie plutôt que les pièces de ses montants d'engagement.
+        $product = $this->products->sortBy('is_amount')->first(fn (Product $p) => $p->icon !== null) ?? $this->products->first();
 
         return [$product?->icon, $product?->icon_color];
     }
