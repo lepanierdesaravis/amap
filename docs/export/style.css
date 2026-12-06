@@ -1,0 +1,69 @@
+:root {
+  --vert: #5F7A1F; --vert-fonce: #4A6118; --vert-clair: #EEF3E2; --sauge: #8DAE7E;
+  --terre: #D9634B; --terre-clair: #FDEBE5; --miel: #E0A82E; --miel-clair: #FFF3D1;
+  --brun: #4A3328; --creme: #FBF8F2; --ardoise: #3F707E; --ardoise-clair: #E6EEF0; --doux: #6B5B4B;
+}
+@page {
+  size: A4; margin: 20mm 17mm 18mm;
+  @top-right { font: 8pt Lato, sans-serif; color: var(--doux); }
+  @top-left { content: "Le Panier des Aravis"; font: 700 8pt Raleway, Lato, sans-serif; color: var(--vert); }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Lato, sans-serif; color: var(--doux); }
+}
+@page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.6pt/1.5 Lato, sans-serif; color: var(--brun); }
+h1, h2, h3 { font-family: Raleway, Lato, sans-serif; color: var(--brun); }
+
+.couverture { height: 297mm; padding: 38mm 24mm; display: flex; flex-direction: column; justify-content: center;
+  background: var(--creme); border-left: 10mm solid var(--vert); break-after: page; }
+.couverture img { width: 46mm; margin-bottom: 14mm; }
+.couverture .amap { font-weight: 700; color: var(--vert); letter-spacing: .08em; text-transform: uppercase; font-size: 10pt; margin: 0; }
+.couverture h1 { font-size: 36pt; font-weight: 800; margin: 5mm 0 3mm; line-height: 1.1; }
+.couverture .sous-titre { font-size: 13pt; color: var(--terre); font-weight: 700; margin: 0 0 18mm; }
+.couverture .objet { font-size: 11pt; color: var(--doux); max-width: 120mm; border-top: 1px solid #4A332826; padding-top: 6mm; }
+
+.sommaire { break-after: page; }
+.sommaire h2 { font-size: 20pt; margin: 0 0 6mm; }
+.sommaire ul { list-style: none; padding: 0; margin: 0; columns: 1; }
+.sommaire > ul > li { padding: 2.2mm 0; border-bottom: 1px solid #4A33281a; }
+.sommaire a { color: var(--brun); text-decoration: none; font-weight: 700; font-size: 10.5pt; }
+.sommaire ul ul { padding-left: 6mm; margin-top: 1mm; }
+.sommaire ul ul a { font-weight: 400; font-size: 9pt; color: var(--doux); }
+
+main > p:first-child em { color: var(--doux); }
+h2 { font-size: 15pt; font-weight: 800; color: var(--vert-fonce); margin: 9mm 0 3mm; padding-bottom: 1.5mm;
+  border-bottom: 2px solid var(--sauge); break-after: avoid; }
+h3 { font-size: 11.5pt; font-weight: 700; margin: 6mm 0 2mm; color: var(--brun); break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin-bottom: 1.2mm; }
+li::marker { color: var(--vert); }
+strong { color: #3a271e; }
+a { color: var(--vert-fonce); }
+del { color: var(--doux); }
+em { color: inherit; }
+
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 8.4pt; line-height: 1.38;
+  break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--vert); color: #fff; text-align: left; font-weight: 700; padding: 1.8mm 2.2mm; }
+th:first-child { border-top-left-radius: 2mm; } th:last-child { border-top-right-radius: 2mm; }
+td { padding: 1.6mm 2.2mm; border-bottom: 1px solid #4A33281f; vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--creme); }
+td:first-child { font-weight: 700; white-space: nowrap; }
+
+code { font-family: Lato, sans-serif; font-size: .92em; background: var(--ardoise-clair); color: var(--ardoise);
+  padding: .2mm 1.2mm; border-radius: 1mm; }
+.req { display: inline-block; font-weight: 700; font-size: .86em; color: var(--vert-fonce); background: var(--vert-clair);
+  padding: 0 1.4mm; border-radius: 1.2mm; white-space: nowrap; }
+td .req { background: none; padding: 0; font-size: 1em; }
+.oui { color: var(--vert); font-weight: 700; }
+.etat { display: inline-block; white-space: nowrap; font-weight: 700; font-size: .92em; padding: .3mm 2mm; border-radius: 9mm; }
+.etat.fait { background: var(--vert-clair); color: var(--vert-fonce); }
+.etat.partiel { background: var(--miel-clair); color: #8a6212; }
+.etat.afaire { background: var(--terre-clair); color: #a8432f; }
+.etat.attente { background: var(--ardoise-clair); color: var(--ardoise); }
+td:has(> .oui) { text-align: left; } td .oui { font-size: 1.15em; }
